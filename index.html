@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>猫の爪とぎに関するアンケート</title>
+<style>
+:root{
+  --bg:#f4f3fa; --card:#fff; --ink:#1f1d2b; --sub:#6b6880; --line:#dcd9ea;
+  --pri:#5b46e5; --pri-d:#4634c4; --pri-l:#eeebfd; --err:#c62828; --ok:#2e7d32;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;font-size:16px;line-height:1.7;-webkit-text-size-adjust:100%}
+#app{max-width:720px;margin:0 auto;padding:0 12px 120px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 6px}
+.bar .track{height:6px;background:#e3e0f3;border-radius:3px;overflow:hidden}
+.bar .fill{height:100%;background:var(--pri);width:0;transition:width .25s}
+.bar .lbl{font-size:12px;color:var(--sub);margin-top:4px;text-align:right}
+.preview{background:#fff3cd;border:1px solid #ffe08a;color:#6b5200;border-radius:8px;padding:8px 12px;margin:10px 0;font-size:13px}
+h1{font-size:22px;margin:18px 0 6px;line-height:1.4}
+h2{font-size:18px;margin:6px 0 10px;line-height:1.5}
+.card{background:var(--card);border-radius:14px;padding:18px 18px 8px;margin:12px 0;box-shadow:0 1px 3px rgba(40,30,90,.08)}
+.q{margin:0 0 22px}
+.q .t{font-weight:700;margin:0 0 4px}
+.q .t .no{color:var(--pri);margin-right:6px}
+.q .hint{font-size:13px;color:var(--sub);margin:0 0 8px}
+.req{color:var(--err);font-size:12px;margin-left:6px;font-weight:400}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.opt{display:flex;align-items:flex-start;gap:10px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff;transition:border-color .1s,background .1s}
+.opt:hover{border-color:#b9b2ea}
+.opt.on{border-color:var(--pri);background:var(--pri-l)}
+.opt input{margin-top:5px;accent-color:var(--pri);flex:none;width:18px;height:18px}
+.opt .lab{flex:1;word-break:break-word}
+.opt .other{margin-top:6px;width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;display:none}
+.opt.on .other{display:block}
+.grp{font-size:13px;font-weight:700;color:var(--pri-d);margin:14px 0 0}
+.grp:first-child{margin-top:4px}
+select,textarea,.txt{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;background:#fff}
+textarea{min-height:110px;resize:vertical}
+.err{color:var(--err);font-size:13px;margin-top:6px;display:none}
+.q.bad .err{display:block}
+.q.bad>.t{color:var(--err)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:rgba(244,243,250,.96);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:6}
+.nav .in{max-width:720px;margin:0 auto;display:flex;gap:10px}
+button{font:inherit;border-radius:10px;border:0;padding:12px 18px;cursor:pointer}
+.btn{background:var(--pri);color:#fff;font-weight:700;flex:1}
+.btn:hover{background:var(--pri-d)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:#fff;color:var(--pri);border:1.5px solid var(--pri);flex:none}
+.lead{color:var(--sub);font-size:14px}
+ul.plain{margin:6px 0 12px;padding-left:1.3em}
+dl.spec{margin:8px 0 14px}
+dl.spec dt{font-weight:700;margin-top:10px}
+dl.spec dd{margin:2px 0 0;color:#38354a}
+.ctable{width:100%;border-collapse:separate;border-spacing:0;margin:10px 0 6px;table-layout:fixed}
+.ctable th,.ctable td{border-bottom:1px solid var(--line);padding:9px 4px;text-align:center;font-size:15px;word-break:keep-all;overflow-wrap:anywhere;white-space:pre-line}
+.ctable th.rowh{width:23%;text-align:left;color:var(--sub);font-weight:600;font-size:13px;padding-left:2px}
+.ctable thead th{border-bottom:2px solid var(--line);padding:0 3px 8px}
+.pick{display:block;width:100%;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:8px 2px;font-weight:700;font-size:15px;color:var(--ink)}
+.pick.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.pick small{display:block;font-weight:400;font-size:11px;opacity:.8}
+.ctable td.col.on{background:var(--pri-l)}
+.ico{width:100%;max-width:72px;margin:0 auto 4px}
+.ico svg{display:block;width:100%;height:auto}
+.ico .s{fill:#fff;stroke:#6b6880;stroke-width:2;stroke-linejoin:round}
+.ico .w{fill:#ece9f6;stroke:none}
+.ico .f{fill:none;stroke:#6b6880;stroke-width:2;stroke-linecap:round}
+.ico .t{fill:none;stroke:#a7a3c0;stroke-width:1.5;stroke-linecap:round}
+.ico .cat{fill:#b9b4d4;stroke:none}
+.ico .dot{fill:#6b6880;stroke:none}
+.ilabel{font-size:12px;line-height:1.35;color:var(--sub)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 6px;margin:8px 0 2px}
+.legend .lg{width:calc(33.3% - 6px);min-width:84px;text-align:center;border:1px solid var(--line);border-radius:10px;padding:6px 2px;background:#fff}
+.legend .lg .ico{max-width:64px}
+.none{margin-top:10px}
+.none .opt{justify-content:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}
+.pc{border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+.pc.on{border-color:var(--pri);background:var(--pri-l)}
+.pc h3{margin:0 0 6px;font-size:16px}
+.pc ul{margin:0;padding-left:1.1em;font-size:14px}
+.grid{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.grid th,.grid td{border:1px solid var(--line);padding:6px 4px;text-align:center}
+.grid th.r{text-align:left;width:34%;font-weight:600}
+.grid input{width:18px;height:18px;accent-color:var(--pri)}
+.gridwrap{overflow-x:auto}
+.gcard{border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0;background:#fff}
+.gcard .gh{font-weight:700;margin:0 0 8px}
+.gopts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.gopts .opt{padding:8px 7px;font-size:12.5px;gap:6px;word-break:keep-all;overflow-wrap:anywhere}
+.gopts .opt input{margin-top:1px;width:16px;height:16px}
+.done{text-align:center;padding:30px 12px}
+.code{display:inline-block;font-size:24px;font-weight:700;letter-spacing:.08em;background:var(--pri-l);border:2px dashed var(--pri);border-radius:12px;padding:12px 22px;margin:14px 0;user-select:all}
+.spin{color:var(--sub)}
+@media (max-width:480px){
+  .ctable th,.ctable td{font-size:13.5px}
+  .pick{font-size:14px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bar"><div class="track"><div class="fill" id="fill"></div></div><div class="lbl" id="lbl"></div></div>
+  <div id="preview"></div>
+  <div id="page"></div>
+</div>
+<div class="nav"><div class="in">
+  <button class="btn ghost" id="back" type="button">戻る</button>
+  <button class="btn" id="next" type="button">次へ</button>
+</div></div>
+
+<script>
+/* ====================================================================
+ * 設定：Apps Script で配信するときは、プランは URL の ?p=A / ?p=B で切り替える
+ * ==================================================================== */
+// Google の外（静的ホスティング）で開かれたときの保存先。Apps Script 内では使われない
+const API_URL = 'https://script.google.com/macros/s/AKfycbzeVwkJirGd-YV2SciyAwqQNWvii_PKvq4kcoRIJTnbPAS7XgAo42o1sDyL18r6bplI/exec';
+const IN_APPS_SCRIPT = (typeof google !== 'undefined' && google.script && google.script.run);
+const USE_API = !IN_APPS_SCRIPT && !!API_URL && location.protocol !== 'file:';
+const PLAN_RAW = '<?= plan ?>';
+const PLAN_ID = (PLAN_RAW === 'A' || PLAN_RAW === 'B') ? PLAN_RAW : ((new URLSearchParams(location.search).get('p') || 'A').toUpperCase() === 'B' ? 'B' : 'A');
+const NUM_TASKS = 10, NUM_ALTS = 3, ALT_LETTERS = ['A', 'B', 'C'];
+const TODO_MARK = '〔要確認〕';
+
+// 実在の商品を入れる画面（調査票の問12・問16など）。仕様が決まったら null を
+// { shape:'…', price:'…', file:'…', life:'…', waste:'…', place:'…', refill:'…'(B案のみ) } に置き換える。
+// 値は各案の attrs.levels と同じ書き方にする。爪とぎBの位置に入る。null の間は組み合わせからランダムに作られる。
+const REAL_PRODUCTS = {
+  A: { 4: null, 8: null },
+  B: { 3: null, 6: null, 9: null }
+};
+
+const PLANS = {
+  A: {
+    attrs: [
+      { key: 'shape', label: '形', levels: ['平置き（床に置く）', '壁掛け（壁に付ける）', 'ワイド（幅が広く、猫が寝そべれる）', 'スロープ（斜めに置く）'], short: ['平置き', '壁掛け', 'ワイド', 'スロープ'] },
+      { key: 'price', label: '価格', levels: ['780円', '1,280円', '2,480円', '3,980円', '5,980円', '7,980円'], short: ['780円', '1,280円', '2,480円', '3,980円', '5,980円', '7,980円'] },
+      { key: 'file', label: '爪やすり', levels: ['入っていない', '一部に爪やすりが入っていて爪の先が丸くなる', '全面に爪やすりが入っていて爪の先が丸くなる'], short: ['なし', '一部', '全面'] },
+      { key: 'life', label: '持ち', levels: ['約3か月', '約半年', '約1年'], short: ['約3か月', '約半年', '約1年'] },
+      { key: 'waste', label: '研ぎカス', levels: ['ちょっと出る', 'ほとんど出ない'], short: ['ちょっと出る', 'ほとんど出ない'] },
+      { key: 'place', label: '買える場所', levels: ['ホームセンター・ドラッグストアの店頭', 'ネット通販'], short: ['店頭', 'ネット通販'] }
+    ],
+    explain: [
+      ['形', '平置き（床に置く）／壁掛け（壁に付ける）／ワイド（幅が広く、猫が寝そべれる）／スロープ（斜めに置く）'],
+      ['価格', '税込。1個の値段'],
+      ['爪やすり', '研ぐ面に爪やすりが入っていると、研ぐうちに爪の先が丸くなり、家具や人を傷つけにくくなる（なし／一部に入っている／全面に入っている）'],
+      ['持ち', 'ふつうに使って、買い替えが必要になるまでの目安'],
+      ['研ぎカス', '研いだときに段ボールのくずが床に散らかるかどうか（ちょっと出る／ほとんど出ない）'],
+      ['買える場所', '店頭（ホームセンター・ドラッグストア）か、ネット通販か']
+    ],
+    extraImportance: [],
+    extraBrands: [],
+    compare: [
+      { name: '爪とぎA', lines: ['価格（税込）：1,280円', '爪やすり：入っていて爪の先が丸くなる', '持ち：約3か月', '形：縦長で軽い', '買える場所：よく行くホームセンター・ドラッグストア'] },
+      { name: '爪とぎB', lines: ['価格（税込）：6,980円', '爪やすり：入っていて爪の先が丸くなる', '持ち：約1年以上', '形：猫がリラックスできる波型で、非常に重くて頑丈', '買える場所：ネット通販'] }
+    ]
+  },
+  B: {
+    attrs: [
+      { key: 'shape', label: '形', levels: ['薄いボード（床に置く）', '縦長で軽い', '波型（猫がくつろげるカーブ）で非常に重く頑丈', 'ワイド（幅が広く、猫が寝そべれる）', 'スロープ（斜めに置く）', '壁掛け（壁に付ける）'], short: ['薄いボード', '縦長で軽い', '波型で重く頑丈', 'ワイド', 'スロープ', '壁掛け'] },
+      { key: 'price', label: '価格', levels: ['780円', '1,280円', '2,980円', '3,980円', '5,980円', '6,980円'], short: ['780円', '1,280円', '2,980円', '3,980円', '5,980円', '6,980円'] },
+      { key: 'file', label: '爪やすり', levels: ['入っていない', '片面だけに入っていて爪の先が丸くなる', '両面に入っていて爪の先が丸くなる'], short: ['なし', '片面だけ', '両面'] },
+      { key: 'life', label: '持ち', levels: ['約3か月', '約半年', '約1年以上'], short: ['約3か月', '約半年', '約1年以上'] },
+      { key: 'waste', label: '研ぎカス', levels: ['ちょっと出る', 'ほとんど出ない'], short: ['ちょっと出る', 'ほとんど出ない'] },
+      { key: 'refill', label: '詰め替え', levels: ['できる', 'できない'], short: ['できる', 'できない'] },
+      { key: 'place', label: '買える場所', levels: ['ホームセンター・ドラッグストアの店頭', 'ネット通販'], short: ['店頭', 'ネット通販'] }
+    ],
+    explain: [
+      ['形', '薄いボード（床に置く）／縦長で軽い／波型（猫がくつろげるカーブ）で非常に重く頑丈／ワイド（幅が広く、猫が寝そべれる）／スロープ（斜めに置く）／壁掛け（壁に付ける）'],
+      ['価格', '税込。1個の値段'],
+      ['爪やすり', '研ぐ面に爪やすりが入っていると、研ぐうちに爪の先が丸くなり、家具や人を傷つけにくくなる（なし／片面だけ／両面）'],
+      ['持ち', 'ふつうに使って、買い替えが必要になるまでの目安'],
+      ['研ぎカス', '研いだときに段ボールのくずが床に散らかるかどうか（ちょっと出る／ほとんど出ない）'],
+      ['詰め替え', 'すり減った部分だけを交換して使い続けられるかどうか'],
+      ['買える場所', '店頭（ホームセンター・ドラッグストア）か、ネット通販か']
+    ],
+    extraImportance: ['爪切りがいらなくなること'],
+    extraBrands: ['bibi Nyan（ビビニャン）'],
+    compare: [
+      { name: '爪とぎA', lines: ['価格（税込）：1,280円', '爪やすり：入っていて爪の先が丸くなる', '持ち：約3か月', '研ぎカス：ちょっと出る', '形：縦長で軽い', '買える場所：よく行くホームセンター・ドラッグストア'] },
+      { name: '爪とぎB', lines: ['価格（税込）：6,980円', '爪やすり：入っていて爪の先が丸くなる', '持ち：約1年以上', '研ぎカス：ほとんど出ない', '形：猫がリラックスできる波型で、非常に重くて頑丈', '買える場所：ネット通販'] },
+      { name: '爪とぎC', lines: ['価格（税込）：2,980円', '爪やすり：片面だけに入っていて爪の先が丸くなる', '持ち：約5〜6か月', '研ぎカス：ちょっと出る', '形：薄いボード', '買える場所：ネット通販'] }
+    ]
+  }
+};
+const PLAN = PLANS[PLAN_ID];
+
+/* ===== 選択肢（A・B共通） ===== */
+const OTHER = { label: 'その他', other: true };
+const PLACES_BOUGHT = ['ホームセンター', 'ドラッグストア', 'ペット専門店', '総合スーパー（イオンなど）', 'ディスカウントストア（ドン・キホーテなど）', '100円ショップ・300円ショップ', '家具・インテリアの店（ニトリなど）', '動物病院', 'Amazon', '楽天市場', 'Yahoo!ショッピング', 'メーカーの公式サイト', 'フリマアプリ（メルカリなど）'];
+const IMPORTANCE = ['価格の安さ', '長く使えること', '段ボールのくずが散らかりにくいこと', '猫がよく使ってくれること', '爪のケアができること（爪が丸くなるなど）', '素材（段ボール・麻・木・カーペットなど）', '形（床置き・壁掛け・スロープなど）', '大きさ・置き場所をとらないこと', '安定していて動きにくいこと', '見た目・部屋になじむこと', '猫が寝たり遊んだりもできること', '詰め替え・交換ができること', '捨てやすいこと', '素材の安全性・日本製であること', '口コミや評価', 'メーカー・ブランド', '近くの店ですぐ買えること'];
+const TROUBLES = ['家具・壁・柱で爪をとぐ', 'ソファやカーテン、カーペットがぼろぼろになる', '爪とぎを用意しても使ってくれない', '爪とぎがすぐぼろぼろになる', '段ボールのくずで部屋が汚れる', '爪切りを嫌がる・切るのが大変', '爪が伸びすぎる・巻き爪になる', '引っかかれて人がけがをする', '子どもや高齢の家族がけがをしないか心配', '服や布団に爪が引っかかる', '猫同士のけんかで傷ができる', '爪とぎを置く場所がない'];
+const STORES = ['【ホームセンター】カインズ', '【ホームセンター】コメリ', '【ホームセンター】DCM（旧ホーマック・カーマ・ダイキなど）', '【ホームセンター】コーナン', '【ホームセンター】ナフコ', '【ホームセンター】ケーヨーデイツー', '【ホームセンター】ビバホーム', '【ホームセンター】ジョイフル本田', '【ホームセンター】島忠・ホームズ', '【ホームセンター】その他のホームセンター', '【ドラッグストア】ウエルシア', '【ドラッグストア】ツルハドラッグ', '【ドラッグストア】マツモトキヨシ・ココカラファイン', '【ドラッグストア】スギ薬局', '【ドラッグストア】サンドラッグ', '【ドラッグストア】コスモス薬品（ドラッグストアコスモス）', '【ドラッグストア】クリエイトSD', '【ドラッグストア】カワチ薬品', '【ドラッグストア】クスリのアオキ', '【ドラッグストア】サツドラ', '【ドラッグストア】ゲンキー', '【ドラッグストア】薬王堂', '【ドラッグストア】その他のドラッグストア', '【そのほか】ペット専門店', '【そのほか】総合スーパー（イオンなど）', '【そのほか】ディスカウントストア（ドン・キホーテなど）', '【そのほか】100円ショップ・300円ショップ', '【そのほか】コストコ'];
+const BRANDS = ['猫壱', 'アイリスオーヤマ', 'ペティオ', 'キャティーマン（ドギーマン）', 'マルカン', 'ボンビアルコン', 'nyans（ニャンズ）', 'ホームセンターのプライベートブランド（カインズ・コメリ・DCMなど）', 'ドラッグストアのプライベートブランド', '100円ショップの爪とぎ（ダイソー・セリアなど）'];
+const BRAND_PLACES = ['ホームセンター', 'ドラッグストア', 'ペット専門店', 'その他の店', 'Amazon', '楽天市場', 'メーカーの公式サイト', 'その他のネット通販'];
+const PREFS = ['北海道', '青森県', '岩手県', '宮城県', '秋田県', '山形県', '福島県', '茨城県', '栃木県', '群馬県', '埼玉県', '千葉県', '東京都', '神奈川県', '新潟県', '富山県', '石川県', '福井県', '山梨県', '長野県', '岐阜県', '静岡県', '愛知県', '三重県', '滋賀県', '京都府', '大阪府', '兵庫県', '奈良県', '和歌山県', '鳥取県', '島根県', '岡山県', '広島県', '山口県', '徳島県', '香川県', '愛媛県', '高知県', '福岡県', '佐賀県', '長崎県', '熊本県', '大分県', '宮崎県', '鹿児島県', '沖縄県'];
+
+/* ===== 乱数・組み合わせづくり（回答者ごとに別の組み合わせを作る） ===== */
+function seedRng() {
+  const a = new Uint32Array(1);
+  (window.crypto || window.msCrypto).getRandomValues(a);
+  let s = a[0] || 123456789;
+  return function () { // mulberry32
+    s |= 0; s = s + 0x6D2B79F5 | 0;
+    let t = Math.imul(s ^ s >>> 15, 1 | s);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const rng = seedRng();
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function newToken() {
+  const a = new Uint8Array(12);
+  (window.crypto || window.msCrypto).getRandomValues(a);
+  return Array.from(a, b => ('0' + b.toString(16)).slice(-2)).join('');
+}
+// 各水準がほぼ同じ回数出るように並べ、1画面の中で同じ水準が重なるのを減らすよう入れ替える
+function buildDesign(plan) {
+  const attrs = plan.attrs, n = NUM_TASKS * NUM_ALTS;
+  const profiles = []; for (let i = 0; i < n; i++) profiles.push({});
+  attrs.forEach(at => {
+    let seq = []; while (seq.length < n) seq = seq.concat(at.levels);
+    shuffle(seq.slice(0, n)).forEach((lv, i) => { profiles[i][at.key] = lv; });
+  });
+  const taskOf = i => Math.floor(i / NUM_ALTS);
+  const cost = () => {
+    let c = 0;
+    for (let t = 0; t < NUM_TASKS; t++) {
+      const ps = profiles.slice(t * NUM_ALTS, (t + 1) * NUM_ALTS);
+      for (let x = 0; x < ps.length; x++) for (let y = x + 1; y < ps.length; y++) {
+        let same = 0; attrs.forEach(at => { if (ps[x][at.key] === ps[y][at.key]) same++; });
+        c += same + (same === attrs.length ? 100 : 0);
+      }
+    }
+    return c;
+  };
+  let best = cost();
+  for (let it = 0; it < 20000; it++) {
+    const key = attrs[Math.floor(rng() * attrs.length)].key;
+    const i = Math.floor(rng() * n), j = Math.floor(rng() * n);
+    if (taskOf(i) === taskOf(j)) continue;
+    const tmp = profiles[i][key]; profiles[i][key] = profiles[j][key]; profiles[j][key] = tmp;
+    const c = cost();
+    if (c <= best) best = c; else { profiles[j][key] = profiles[i][key]; profiles[i][key] = tmp; }
+  }
+  const design = [];
+  for (let t = 0; t < NUM_TASKS; t++) design.push(profiles.slice(t * NUM_ALTS, (t + 1) * NUM_ALTS));
+  const real = REAL_PRODUCTS[PLAN_ID] || {};
+  Object.keys(real).forEach(k => { if (real[k]) design[Number(k) - 1][1] = Object.assign({}, real[k], { real: true }); });
+  return design;
+}
+function shortOf(at, v) { const i = at.levels.indexOf(v); return (at.short && i >= 0) ? at.short[i] : v; }
+
+/* ===== 状態 ===== */
+const state = {
+  token: newToken(),
+  startedAt: new Date().toISOString(),
+  ans: {},          // 設問キー -> 回答
+  tasks: {},        // 画面ID -> 選んだ選択肢(A/B/C/none)
+  design: buildDesign(PLAN),
+  page: 0,
+  seen: {}          // ページ表示時刻（所要時間の目安）
+};
+const $ = s => document.querySelector(s);
+const h = (tag, attrs, ...kids) => {
+  const e = document.createElement(tag);
+  Object.entries(attrs || {}).forEach(([k, v]) => {
+    if (k === 'class') e.className = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  });
+  kids.flat().forEach(c => { if (c != null) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+  return e;
+};
+
+/* ===== 設問部品 ===== */
+// 設問：{ key, no, text, hint, type:'single'|'multi'|'select'|'text'|'grid', opts, max, exclusive:[…], shuffle:true, fixedLast:[…], required }
+const ORDER_CACHE = {};   // 回答者ごとに並びを固定（戻る／進むで入れ替わらないように）
+function shuffleGrouped(opts) {
+  const groups = [];
+  opts.forEach(o => {
+    const m = /^【(.+?)】/.exec(o); const g = m ? m[1] : '';
+    let G = groups.find(x => x.name === g);
+    if (!G) { G = { name: g, items: [] }; groups.push(G); }
+    G.items.push(o);
+  });
+  const out = [];
+  shuffle(groups).forEach(G => {
+    const rest = G.items.filter(x => x.indexOf('】その他') < 0), tail = G.items.filter(x => x.indexOf('】その他') >= 0);
+    shuffle(rest).concat(tail).forEach(x => out.push(x));
+  });
+  return out;
+}
+function normOpts(q) {
+  if (ORDER_CACHE[q.key]) return ORDER_CACHE[q.key];
+  let opts = q.opts.slice();
+  if (q.shuffle) opts = q.group ? shuffleGrouped(opts) : shuffle(opts);
+  if (q.fixedLast) opts = opts.concat(q.fixedLast);
+  const res = opts.map(o => typeof o === 'string' ? { label: o } : o);
+  ORDER_CACHE[q.key] = res;
+  return res;
+}
+const BRAND_PLACES_ORDER = shuffle(BRAND_PLACES.filter(x => x.indexOf('その他') !== 0)).concat(BRAND_PLACES.filter(x => x.indexOf('その他') === 0));
+
+/* 形のイメージ図（側面・正面のかんたんな図） */
+const FLOOR = '<line class="f" x1="4" y1="38" x2="60" y2="38"/>';
+const SHAPE_ICONS = {
+  '平置き': '<svg viewBox="0 0 64 44">' + FLOOR + '<rect class="s" x="8" y="29" width="48" height="9" rx="2"/><path class="t" d="M16 33l4-3M26 33l4-3M36 33l4-3M46 33l4-3"/></svg>',
+  '薄いボード': '<svg viewBox="0 0 64 44">' + FLOOR + '<rect class="s" x="10" y="32" width="44" height="6" rx="1.5"/><path class="t" d="M18 35l3-2M28 35l3-2M38 35l3-2"/></svg>',
+  'ワイド': '<svg viewBox="0 0 64 44">' + FLOOR + '<rect class="s" x="3" y="29" width="58" height="9" rx="2"/><path class="f" d="M20 25q-7 0-6-6"/><ellipse class="cat" cx="31" cy="24" rx="12" ry="4.5"/><circle class="cat" cx="45" cy="22.5" r="4.5"/><path class="cat" d="M41.5 20l.5-5 3 3zM46 18l3-3 .8 5z"/></svg>',
+  '壁掛け': '<svg viewBox="0 0 64 44"><rect class="w" x="6" y="3" width="52" height="35"/>' + FLOOR + '<rect class="s" x="22" y="8" width="20" height="26" rx="2"/><circle class="dot" cx="27" cy="12" r="1.6"/><circle class="dot" cx="37" cy="12" r="1.6"/><path class="t" d="M27 20v9M32 20v9M37 20v9"/></svg>',
+  'スロープ': '<svg viewBox="0 0 64 44">' + FLOOR + '<path class="s" d="M8 38L56 38L56 12Z"/><path class="t" d="M20 35l28-19M28 36l24-16"/></svg>',
+  '縦長で軽い': '<svg viewBox="0 0 64 44">' + FLOOR + '<rect class="s" x="25" y="4" width="14" height="34" rx="2"/><path class="t" d="M29 12h6M29 20h6M29 28h6"/></svg>',
+  '波型で重く頑丈': '<svg viewBox="0 0 64 44">' + FLOOR + '<path class="s" d="M6 38V25C9 13 20 13 25 25C30 35 38 35 44 25C48 17 55 15 58 22V38Z"/><path class="t" d="M12 33V28M18 33V27M33 36V32M39 36V31M50 33V27"/><path class="cat" d="M27 30C31 25 39 25 41 29C39 31 31 32 27 30Z"/></svg>'
+};
+function cellContent(at, v) {
+  const s = shortOf(at, v);
+  if (at.key === 'shape' && SHAPE_ICONS[s]) return [h('div', { class: 'ico', html: SHAPE_ICONS[s] }), h('div', { class: 'ilabel' }, s)];
+  const BR = { 'ちょっと出る': 'ちょっと\n出る', 'ほとんど出ない': 'ほとんど\n出ない' };
+  return BR[s] || s;
+}
+function renderQuestion(q) {
+  const box = h('div', { class: 'q', id: 'q-' + q.key });
+  const t = h('div', { class: 't' });
+  if (q.no) t.appendChild(h('span', { class: 'no' }, q.no));
+  t.appendChild(document.createTextNode(q.text));
+  if (q.required !== false) t.appendChild(h('span', { class: 'req' }, '必須'));
+  box.appendChild(t);
+  if (q.hint) box.appendChild(h('div', { class: 'hint' }, q.hint));
+  const errEl = h('div', { class: 'err' }, '');
+  const setErr = m => { errEl.textContent = m; box.classList.toggle('bad', !!m); };
+  box._validate = () => { const m = validateQ(q); setErr(m || ''); return !m; };
+
+  if (q.type === 'single' || q.type === 'multi') {
+    const multi = q.type === 'multi';
+    const wrap = h('div', { class: 'opts' });
+    const cur = state.ans[q.key] || (multi ? [] : null);
+    const otherTxt = state.ans[q.key + '__other'] || '';
+    let lastGroup = null;
+    normOpts(q).forEach(o => {
+      if (q.group) {
+        const m = /^【(.+?)】(.*)$/.exec(o.label);
+        if (m && m[1] !== lastGroup) { wrap.appendChild(h('div', { class: 'grp' }, m[1])); lastGroup = m[1]; }
+      }
+      const disp = q.group ? o.label.replace(/^【.+?】/, '') : o.label;
+      const input = h('input', { type: multi ? 'checkbox' : 'radio', name: q.key, value: o.label });
+      const lab = h('div', { class: 'lab' }, disp);
+      const row = h('label', { class: 'opt' }, input, lab);
+      let tin = null;
+      if (o.other) {
+        tin = h('input', { class: 'other', type: 'text', maxlength: '60', placeholder: '具体的に（任意）' });
+        tin.value = otherTxt;
+        tin.addEventListener('input', () => { state.ans[q.key + '__other'] = tin.value; });
+        lab.appendChild(tin);
+      }
+      const checked = multi ? cur.includes(o.label) : cur === o.label;
+      input.checked = checked; row.classList.toggle('on', checked);
+      input.addEventListener('change', () => {
+        if (multi) {
+          let v = (state.ans[q.key] || []).slice();
+          if (input.checked) {
+            const excl = (q.exclusive || []).includes(o.label);
+            if (excl) v = [o.label];
+            else v = v.filter(x => !(q.exclusive || []).includes(x)).concat(o.label);
+            if (q.max && v.length > q.max) { input.checked = false; v = v.filter(x => x !== o.label); setErr('選べるのは' + q.max + 'つまでです'); }
+            else setErr('');
+          } else v = v.filter(x => x !== o.label);
+          state.ans[q.key] = v;
+          wrap.querySelectorAll('label.opt').forEach(r => { const i = r.querySelector('input'); i.checked = v.includes(i.value); r.classList.toggle('on', i.checked); });
+        } else {
+          state.ans[q.key] = o.label;
+          wrap.querySelectorAll('label.opt').forEach(r => r.classList.toggle('on', r.querySelector('input').checked));
+          setErr('');
+        }
+      });
+      wrap.appendChild(row);
+    });
+    box.appendChild(wrap);
+  } else if (q.type === 'select') {
+    const sel = h('select', { name: q.key }, h('option', { value: '' }, '選択してください'), q.opts.map(o => h('option', { value: o }, o)));
+    sel.value = state.ans[q.key] || '';
+    sel.addEventListener('change', () => { state.ans[q.key] = sel.value; setErr(''); });
+    box.appendChild(sel);
+  } else if (q.type === 'text') {
+    const ta = h('textarea', { name: q.key, maxlength: '800', placeholder: q.placeholder || '' });
+    ta.value = state.ans[q.key] || '';
+    ta.addEventListener('input', () => { state.ans[q.key] = ta.value; if (ta.value.trim()) setErr(''); });
+    box.appendChild(ta);
+  } else if (q.type === 'grid') {
+    const rows = q.rows();
+    const cur = state.ans[q.key] || {};
+    // スマホでも読みやすいよう、ブランドごとのカードにチェック項目を並べる
+    rows.forEach(r => {
+      const opts = h('div', { class: 'gopts' });
+      q.cols.forEach(c => {
+        const inp = h('input', { type: 'checkbox' });
+        const lab = h('label', { class: 'opt' }, inp, h('div', { class: 'lab' }, c));
+        inp.checked = (cur[r] || []).includes(c); lab.classList.toggle('on', inp.checked);
+        inp.addEventListener('change', () => {
+          const g = Object.assign({}, state.ans[q.key] || {});
+          let v = (g[r] || []).filter(x => x !== c); if (inp.checked) v.push(c);
+          if (v.length) g[r] = v; else delete g[r];
+          state.ans[q.key] = g;
+          lab.classList.toggle('on', inp.checked);
+        });
+        opts.appendChild(lab);
+      });
+      box.appendChild(h('div', { class: 'gcard' }, h('div', { class: 'gh' }, r), opts));
+    });
+  }
+  box.appendChild(errEl);
+  return box;
+}
+function validateQ(q) {
+  if (q.required === false) return '';
+  const v = state.ans[q.key];
+  if (q.type === 'multi') return (v && v.length) ? '' : '1つ以上選んでください';
+  if (q.type === 'text') return (v && v.trim()) ? '' : '入力してください';
+  return v ? '' : '選んでください';
+}
+
+/* ===== ページ定義 ===== */
+function qpage(title, qs, opts) { return Object.assign({ title, qs, render(root) {
+  const card = h('div', { class: 'card' });
+  if (this.intro) card.appendChild(h('div', { class: 'lead', html: this.intro }));
+  qs.forEach(q => card.appendChild(renderQuestion(q)));
+  root.appendChild(card);
+} }, opts || {}); }
+function pagesOk(root) { let ok = true, first = null; root.querySelectorAll('.q').forEach(b => { if (b._validate && !b._validate()) { ok = false; if (!first) first = b; } }); if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' }); return ok; }
+
+const exclusiveNone = 'この中にはない';
+const importance = (PLAN.extraImportance.concat(IMPORTANCE));
+const brandList = BRANDS.concat(PLAN.extraBrands);
+const NONE_KNOW = 'この中に知っているものはない', NONE_BOUGHT = 'ブランドは覚えていない', NONE_BRAND = '決まったブランドはない', NONE_TROUBLE = '特にない', NONE_STORE = 'この中にはない（ネット通販が中心）';
+
+const pages = [];
+
+/* 0. はじめに */
+pages.push({ title: '', hideProgress: true, render(root) {
+  root.appendChild(h('h1', {}, '猫の爪とぎに関するアンケート'));
+  root.appendChild(h('div', { class: 'card' },
+    h('p', {}, '猫の爪とぎについてのアンケートです。所要時間は約10分です。'),
+    h('ul', { class: 'plain' },
+      h('li', {}, '正しい答えはありません。ふだんの考えに近いものをお選びください。'),
+      h('li', {}, 'お名前・メールアドレスなど、個人を特定する情報はおたずねしません。'),
+      h('li', {}, '回答は統計的に処理し、個人が特定される形で使うことはありません。'),
+      h('li', {}, '途中で画面を閉じると、回答は保存されません。最後の画面まで進んでください。'))));
+}, nextLabel: '回答をはじめる' });
+
+/* 1. ふだんの買い方 */
+pages.push(qpage('ふだんの買い方（1）', [
+  { key: 'q01', no: '問1', text: '飼っている猫は何匹ですか。', type: 'single', opts: ['1匹', '2匹', '3匹以上'] },
+  { key: 'q02', no: '問2', text: 'この1年間に、爪とぎをどこで買いましたか。', hint: 'あてはまるものをすべてお選びください。', type: 'multi', opts: PLACES_BOUGHT, shuffle: true, fixedLast: [OTHER] },
+  { key: 'q03', no: '問3', text: '爪とぎはどのくらいの間隔で買い替えますか。', type: 'single', opts: ['1か月以内', '2〜3か月ごと', '半年ごと', '1年以上', '決まっていない'] },
+  { key: 'q04', no: '問4', text: '爪とぎを1回買うときに、合計でいくらくらい使いますか。', type: 'single', opts: ['1,000円未満', '1,000〜2,999円', '3,000〜4,999円', '5,000〜7,999円', '8,000円以上'] }
+]));
+pages.push(qpage('ふだんの買い方（2）', [
+  { key: 'q05', no: '問5', text: '爪とぎを選ぶときに重視することを、3つまでお選びください。', type: 'multi', max: 3, opts: importance, shuffle: true, fixedLast: [OTHER] },
+  { key: 'q06', no: '問6', text: '回答の確認のための質問です。この問は「3」を選んでください。', type: 'single', opts: ['1', '2', '3', '4', '5'] }
+]));
+pages.push(qpage('ふだんの買い方（3）', [
+  { key: 'q07', no: '問7', text: '猫の爪や爪とぎについて、困っていることはありますか。', hint: 'あてはまるものをすべてお選びください。', type: 'multi', opts: TROUBLES, shuffle: true, fixedLast: [OTHER, NONE_TROUBLE], exclusive: [NONE_TROUBLE] },
+  { key: 'q08', no: '問8', text: 'ふだんの買い物でよく使うお店を、すべてお選びください。', type: 'multi', opts: STORES, group: true, shuffle: true, fixedLast: [NONE_STORE], exclusive: [NONE_STORE] }
+]));
+
+/* 2. コンジョイント */
+pages.push({ title: '爪とぎの選び方', render(root) {
+  const dl = h('dl', { class: 'spec' });
+  PLAN.explain.forEach(([k, v]) => {
+    dl.appendChild(h('dt', {}, k));
+    const dd = h('dd', {}, v);
+    if (k === '形') {
+      const sh = PLAN.attrs.find(a => a.key === 'shape');
+      dd.appendChild(h('div', { class: 'legend' }, sh.short.filter(s => SHAPE_ICONS[s]).map(s => h('div', { class: 'lg' }, h('div', { class: 'ico', html: SHAPE_ICONS[s] }), h('div', { class: 'ilabel' }, s)))));
+    }
+    dl.appendChild(dd);
+  });
+  root.appendChild(h('div', { class: 'card' },
+    h('h2', {}, 'ここからは、架空の爪とぎを3つずつお見せします'),
+    h('p', {}, 'お店やネットで実際に買う場面を想像して、いちばん買いたいものを1つお選びください。どれも買いたくなければ「どれも買わない」をお選びください。全部で' + NUM_TASKS + '回お聞きします。'),
+    h('p', {}, '爪とぎは、次の' + PLAN.attrs.length + 'つの点で違いがあります。'),
+    dl));
+}, nextLabel: 'はじめる' });
+
+function taskPage(idx, isCheck) {
+  const id = isCheck ? 'check' : 't' + (idx + 1);
+  return { title: isCheck ? '爪とぎの選び方（確認）' : '爪とぎの選び方（' + (idx + 1) + '/' + NUM_TASKS + '）', id, isTask: true, render(root) {
+    const task = state.design[idx];
+    const card = h('div', { class: 'card' });
+    const box = h('div', { class: 'q', id: 'q-' + id });
+    const text = isCheck ? '回答の確認のための問です。この問はいちばん左の「爪とぎA」を選んでください。' : '次の3つの爪とぎが売られていたら、どれを買いますか。1つお選びください。';
+    box.appendChild(h('div', { class: 't' }, (isCheck ? '（確認）' : '（' + (idx + 1) + '/' + NUM_TASKS + '）') + text));
+    const choose = v => {
+      state.tasks[id] = v;
+      box.querySelectorAll('.pick').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+      box.querySelectorAll('td.col').forEach(td => td.classList.toggle('on', td.dataset.v === v));
+      box.querySelector('.none .opt').classList.toggle('on', v === 'none');
+      box.querySelector('.none input').checked = (v === 'none');
+      box.classList.remove('bad');
+    };
+    const tbl = h('table', { class: 'ctable' });
+    tbl.appendChild(h('thead', {}, h('tr', {}, h('th', { class: 'rowh' }, ''),
+      ALT_LETTERS.map(L => h('th', {}, h('button', { type: 'button', class: 'pick', 'data-v': L, onclick: () => choose(L) }, '爪とぎ' + L))))));
+    const tb = h('tbody');
+    PLAN.attrs.forEach(at => {
+      tb.appendChild(h('tr', {}, h('th', { class: 'rowh' }, at.label),
+        task.map((p, a) => h('td', { class: 'col', 'data-v': ALT_LETTERS[a], onclick: () => choose(ALT_LETTERS[a]) }, cellContent(at, p[at.key])))));
+    });
+    tbl.appendChild(tb);
+    box.appendChild(tbl);
+    const noneIn = h('input', { type: 'radio', name: id, value: 'none' });
+    const noneRow = h('label', { class: 'opt' }, noneIn, h('div', { class: 'lab' }, 'どれも買わない'));
+    noneIn.addEventListener('change', () => choose('none'));
+    box.appendChild(h('div', { class: 'none' }, noneRow));
+    box.appendChild(h('div', { class: 'err' }, '1つ選んでください'));
+    box._validate = () => { const ok = !!state.tasks[id]; box.classList.toggle('bad', !ok); return ok; };
+    card.appendChild(box);
+    root.appendChild(card);
+    if (state.tasks[id]) choose(state.tasks[id]);
+  } };
+}
+for (let t = 0; t < NUM_TASKS; t++) {
+  pages.push(taskPage(t, false));
+  if (t === 4) pages.push(taskPage(4, true));
+}
+
+/* 3. ブランド */
+const brandQ1 = { key: 'q09', no: '問9', text: '次の爪とぎのブランドのうち、知っているものをすべてお選びください。', type: 'multi', opts: brandList, shuffle: true, fixedLast: [OTHER, NONE_KNOW], exclusive: [NONE_KNOW] };
+const brandQ2 = { key: 'q10', no: '問10', text: 'この1年間に買ったことがある爪とぎのブランドを、すべてお選びください。', type: 'multi', opts: brandList, shuffle: true, fixedLast: [OTHER, NONE_BOUGHT], exclusive: [NONE_BOUGHT] };
+const brandQ3 = { key: 'q11', no: '問11', text: 'いちばんよく買う爪とぎのブランドを、1つお選びください。', type: 'single', opts: brandList, shuffle: true, fixedLast: [OTHER, NONE_BRAND] };
+pages.push(qpage('爪とぎのブランド（1）', [brandQ1, brandQ2, brandQ3]));
+pages.push(Object.assign(qpage('爪とぎのブランド（2）', [{
+  key: 'q12', no: '問12', text: 'この1年間に買ったブランドの爪とぎを、それぞれどこで買いましたか。', hint: '買ったお店・サイトのすべてにチェックしてください。', type: 'grid', required: false,
+  rows: () => (state.ans.q10 || []).filter(x => brandList.includes(x)), cols: BRAND_PLACES_ORDER
+}]), { show: () => (state.ans.q10 || []).some(x => brandList.includes(x)) }));
+
+/* 4. 比較 */
+pages.push({ title: PLAN.compare.length + 'つの爪とぎの比較', render(root) {
+  const card = h('div', { class: 'card' });
+  const box = h('div', { class: 'q', id: 'q-q13' });
+  box.appendChild(h('div', { class: 't' }, h('span', { class: 'no' }, '問13'), '次の' + PLAN.compare.length + 'つの爪とぎがあったら、どれを買いますか。', h('span', { class: 'req' }, '必須')));
+  const cards = h('div', { class: 'cards' });
+  const choices = PLAN.compare.map(c => c.name + 'を買う').concat(['どれも買わない']);
+  PLAN.compare.forEach((c, i) => {
+    cards.appendChild(h('div', { class: 'pc', 'data-v': choices[i] }, h('h3', {}, c.name), h('ul', {}, c.lines.map(l => h('li', {}, l)))));
+  });
+  box.appendChild(cards);
+  const wrap = h('div', { class: 'opts' });
+  choices.forEach(c => {
+    const inp = h('input', { type: 'radio', name: 'q13', value: c });
+    const row = h('label', { class: 'opt' }, inp, h('div', { class: 'lab' }, c));
+    inp.checked = state.ans.q13 === c; row.classList.toggle('on', inp.checked);
+    inp.addEventListener('change', () => {
+      state.ans.q13 = c; box.classList.remove('bad');
+      wrap.querySelectorAll('label.opt').forEach(r => r.classList.toggle('on', r.querySelector('input').checked));
+      cards.querySelectorAll('.pc').forEach(p => p.classList.toggle('on', p.dataset.v === c));
+    });
+    wrap.appendChild(row);
+  });
+  box.appendChild(wrap);
+  box.appendChild(h('div', { class: 'err' }, '1つ選んでください'));
+  box._validate = () => { const ok = !!state.ans.q13; box.classList.toggle('bad', !ok); return ok; };
+  card.appendChild(box);
+  card.appendChild(renderQuestion({ key: 'q14', no: '問14', text: 'そう答えた理由を、自由にお書きください。', type: 'text' }));
+  root.appendChild(card);
+  const cur = state.ans.q13; if (cur) cards.querySelectorAll('.pc').forEach(p => p.classList.toggle('on', p.dataset.v === cur));
+} });
+
+/* 5. 回答者のこと */
+pages.push(qpage('あなたご自身について', [
+  { key: 'q15', no: '問15', text: '年代', type: 'single', opts: ['19歳以下', '20代', '30代', '40代', '50代', '60代', '70代以上'] },
+  { key: 'q16', no: '問16', text: '性別', type: 'single', opts: ['男性', '女性', '答えたくない'] },
+  { key: 'q17', no: '問17', text: 'お住まいの都道府県', type: 'select', opts: PREFS },
+  { key: 'q18', no: '問18', text: '世帯の年収（税込）はどのくらいですか。', type: 'single', opts: ['300万円未満', '300万〜499万円', '500万〜699万円', '700万〜999万円', '1,000万円以上', '答えたくない'] }
+], { last: true, nextLabel: '回答を送信する' }));
+
+/* ===== 画面の制御 ===== */
+const root = $('#page');
+function visiblePages() { return pages.map((p, i) => i).filter(i => !pages[i].show || pages[i].show()); }
+function go(i) {
+  state.page = i;
+  root.innerHTML = '';
+  const p = pages[i];
+  if (p.title) root.appendChild(h('h2', { style: 'margin-top:18px' }, p.title));
+  p.render.call(p, root);
+  const vis = visiblePages();
+  const pos = Math.max(vis.indexOf(i), 0), total = vis.length - 1;
+  $('#fill').style.width = (p.hideProgress ? 0 : Math.round(pos / Math.max(total, 1) * 100)) + '%';
+  $('#lbl').textContent = p.hideProgress ? '' : '進み具合 ' + pos + ' / ' + total;
+  $('#back').style.display = (pos === 0) ? 'none' : '';
+  $('#next').textContent = p.nextLabel || '次へ';
+  $('#next').disabled = false;
+  window.scrollTo(0, 0);
+  state.seen[i] = state.seen[i] || Date.now();
+}
+function nextIndex(i) { const vis = visiblePages(); const k = vis.indexOf(i); return vis[k + 1]; }
+function prevIndex(i) { const vis = visiblePages(); const k = vis.indexOf(i); return vis[k - 1]; }
+$('#back').addEventListener('click', () => { const p = prevIndex(state.page); if (p != null) go(p); });
+$('#next').addEventListener('click', () => {
+  const p = pages[state.page];
+  if (!pagesOk(root)) return;
+  if (p.last) return submit();
+  const n = nextIndex(state.page); if (n != null) go(n);
+});
+
+/* ===== 送信 ===== */
+function buildPayload() {
+  const tasks = [];
+  const order = [];
+  for (let t = 0; t < NUM_TASKS; t++) { order.push(['t' + (t + 1), t]); if (t === 4) order.push(['check', 4]); }
+  order.forEach(([id, idx]) => {
+    tasks.push({
+      id, choice: state.tasks[id] || '',
+      alts: state.design[idx].map((p, a) => {
+        const attrs = {}; PLAN.attrs.forEach(at => { attrs[at.key] = shortOf(at, p[at.key]); });
+        return { alt: ALT_LETTERS[a], real: !!p.real, attrs };
+      })
+    });
+  });
+  const ans = {};
+  Object.keys(state.ans).forEach(k => { ans[k] = state.ans[k]; });
+  if (ans.q12) { const g = {}; Object.keys(ans.q12).forEach(r => { if ((ans.q10 || []).includes(r)) g[r] = ans.q12[r]; }); ans.q12 = g; }
+  return {
+    plan: PLAN_ID, token: state.token, startedAt: state.startedAt, finishedAt: new Date().toISOString(),
+    durationSec: Math.round((Date.now() - new Date(state.startedAt).getTime()) / 1000),
+    checks: { q6_pass: state.ans.q06 === '3', conjoint_check_pass: state.tasks.check === 'A' },
+    answers: ans, tasks
+  };
+}
+function submit() {
+  const payload = buildPayload();
+  root.innerHTML = '';
+  root.appendChild(h('div', { class: 'card done' }, h('p', { class: 'spin' }, '回答を送信しています…')));
+  $('#next').disabled = true; $('#back').style.display = 'none';
+  const fail = msg => {
+    root.innerHTML = '';
+    root.appendChild(h('div', { class: 'card done' },
+      h('p', {}, '送信に失敗しました。通信状況をご確認のうえ、もう一度お試しください。'),
+      h('p', { class: 'lead' }, msg || ''),
+      h('button', { class: 'btn', type: 'button', onclick: submit }, 'もう一度送信する')));
+    $('#next').style.display = 'none';
+  };
+  const ok = res => {
+    root.innerHTML = '';
+    $('.nav').style.display = 'none';
+    $('#fill').style.width = '100%'; $('#lbl').textContent = '';
+    root.appendChild(h('div', { class: 'card done' },
+      h('h2', {}, 'ご回答ありがとうございました'),
+      h('p', {}, 'アンケートは以上です。'),
+      res && res.code ? h('div', {}, h('p', { class: 'lead' }, '完了コード'), h('div', { class: 'code' }, res.code)) : null,
+      h('p', { class: 'lead' }, 'このページは閉じていただいてかまいません。')));
+    window.scrollTo(0, 0);
+  };
+  if (IN_APPS_SCRIPT) {
+    google.script.run.withSuccessHandler(r => (r && r.ok) ? ok(r) : fail((r && r.error) || '')).withFailureHandler(e => fail(e && e.message)).saveResponse(JSON.stringify(payload));
+  } else if (USE_API) {
+    // Cookie を送らない匿名の通信にして、端末で複数の Google アカウントにログインしていても動くようにする
+    fetch(API_URL, { method: 'POST', body: JSON.stringify(payload), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', credentials: 'omit' })
+      .then(r => r.json())
+      .then(r => (r && r.ok) ? ok(r) : fail((r && r.error) || ''))
+      .catch(e => fail(e && e.message));
+  } else {
+    // プレビュー（Apps Script の外で開いたとき）：保存せず、内容を表示するだけ
+    window.__lastPayload = payload;
+    console.log('PREVIEW payload', JSON.stringify(payload));
+    setTimeout(() => ok({ ok: true, code: 'PREVIEW' }), 200);
+  }
+}
+
+/* ===== 起動 ===== */
+if (!IN_APPS_SCRIPT && !USE_API) {
+  $('#preview').appendChild(h('div', { class: 'preview' }, 'プレビュー表示です（案' + PLAN_ID + '）。回答は保存されません。'));
+}
+go(0);
+</script>
+</body>
+</html>
