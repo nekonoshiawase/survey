@@ -71,6 +71,10 @@ dl.spec dd{margin:2px 0 0;color:#38354a}
 .ico .cat{fill:#b9b4d4;stroke:none}
 .ico .dot{fill:#6b6880;stroke:none}
 .ilabel{font-size:12px;line-height:1.35;color:var(--sub)}
+.claw{max-width:300px;margin:4px auto 8px}
+.claw svg{display:block;width:100%;height:auto}
+.claw .s{fill:#fff;stroke:#6b6880;stroke-width:2;stroke-linejoin:round}
+.claw .f{fill:none;stroke:#5b46e5;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .legend{display:flex;flex-wrap:wrap;gap:8px 6px;margin:8px 0 2px}
 .legend .lg{width:calc(33.3% - 6px);min-width:84px;text-align:center;border:1px solid var(--line);border-radius:10px;padding:6px 2px;background:#fff}
 .legend .lg .ico{max-width:64px}
@@ -96,6 +100,7 @@ dl.spec dd{margin:2px 0 0;color:#38354a}
 .spin{color:var(--sub)}
 @media (max-width:480px){
   .ctable th,.ctable td{font-size:13.5px}
+  .ctable th.rowh{font-size:12px;width:25%;padding-right:0}
   .pick{font-size:14px}
 }
 </style>
@@ -135,20 +140,20 @@ const REAL_PRODUCTS = {
 const PLANS = {
   A: {
     attrs: [
-      { key: 'shape', label: '形', levels: ['平置き（床に置く）', '壁掛け（壁に付ける）', 'ワイド（幅が広く、猫が寝そべれる）', 'スロープ（斜めに置く）'], short: ['平置き', '壁掛け', 'ワイド', 'スロープ'] },
       { key: 'price', label: '価格', levels: ['780円', '1,280円', '2,480円', '3,980円', '5,980円', '7,980円'], short: ['780円', '1,280円', '2,480円', '3,980円', '5,980円', '7,980円'] },
       { key: 'file', label: '爪やすり', levels: ['入っていない', '一部に爪やすりが入っていて爪の先が丸くなる', '全面に爪やすりが入っていて爪の先が丸くなる'], short: ['なし', '一部', '全面'] },
       { key: 'life', label: '持ち', levels: ['約3か月', '約半年', '約1年'], short: ['約3か月', '約半年', '約1年'] },
       { key: 'waste', label: '研ぎカス', levels: ['ちょっと出る', 'ほとんど出ない'], short: ['ちょっと出る', 'ほとんど出ない'] },
-      { key: 'place', label: '買える場所', levels: ['ホームセンター・ドラッグストアの店頭', 'ネット通販'], short: ['店頭', 'ネット通販'] }
+      { key: 'place', label: '買える場所', levels: ['ホームセンター・ドラッグストアの店頭', 'ネット通販'], short: ['店頭', 'ネット通販'] },
+      { key: 'shape', label: '形', levels: ['平置き（床に置く）', '壁掛け（壁に付ける）', 'ワイド（幅が広く、猫が寝そべれる）', 'スロープ（斜めに置く）'], short: ['平置き', '壁掛け', 'ワイド', 'スロープ'] }
     ],
     explain: [
-      ['形', '平置き（床に置く）／壁掛け（壁に付ける）／ワイド（幅が広く、猫が寝そべれる）／スロープ（斜めに置く）'],
       ['価格', '税込。1個の値段'],
       ['爪やすり', '研ぐ面に爪やすりが入っていると、研ぐうちに爪の先が丸くなり、家具や人を傷つけにくくなる（なし／一部に入っている／全面に入っている）'],
       ['持ち', 'ふつうに使って、買い替えが必要になるまでの目安'],
       ['研ぎカス', '研いだときに段ボールのくずが床に散らかるかどうか（ちょっと出る／ほとんど出ない）'],
-      ['買える場所', '店頭（ホームセンター・ドラッグストア）か、ネット通販か']
+      ['買える場所', '店頭（ホームセンター・ドラッグストア）か、ネット通販か'],
+      ['形', '平置き（床に置く）／壁掛け（壁に付ける）／ワイド（幅が広く、猫が寝そべれる）／スロープ（斜めに置く）']
     ],
     extraImportance: [],
     extraBrands: [],
@@ -159,24 +164,24 @@ const PLANS = {
   },
   B: {
     attrs: [
-      { key: 'shape', label: '形', levels: ['薄いボード（床に置く）', '縦長で軽い', '波型（猫がくつろげるカーブ）で非常に重く頑丈', 'ワイド（幅が広く、猫が寝そべれる）', 'スロープ（斜めに置く）', '壁掛け（壁に付ける）'], short: ['薄いボード', '縦長で軽い', '波型で重く頑丈', 'ワイド', 'スロープ', '壁掛け'] },
       { key: 'price', label: '価格', levels: ['780円', '1,280円', '2,980円', '3,980円', '5,980円', '6,980円'], short: ['780円', '1,280円', '2,980円', '3,980円', '5,980円', '6,980円'] },
       { key: 'file', label: '爪やすり', levels: ['入っていない', '片面だけに入っていて爪の先が丸くなる', '両面に入っていて爪の先が丸くなる'], short: ['なし', '片面だけ', '両面'] },
       { key: 'life', label: '持ち', levels: ['約3か月', '約半年', '約1年以上'], short: ['約3か月', '約半年', '約1年以上'] },
       { key: 'waste', label: '研ぎカス', levels: ['ちょっと出る', 'ほとんど出ない'], short: ['ちょっと出る', 'ほとんど出ない'] },
       { key: 'refill', label: '詰め替え', levels: ['できる', 'できない'], short: ['できる', 'できない'] },
-      { key: 'place', label: '買える場所', levels: ['ホームセンター・ドラッグストアの店頭', 'ネット通販'], short: ['店頭', 'ネット通販'] }
+      { key: 'place', label: '買える場所', levels: ['ホームセンター・ドラッグストアの店頭', 'ネット通販'], short: ['店頭', 'ネット通販'] },
+      { key: 'shape', label: '形', levels: ['床置き（床に置く）', '壁掛け（壁に付ける）', '波型（波のようなカーブのある形）', 'タワー型（縦に高く伸びた形）', '変わった形（家の形など）'], short: ['床置き', '壁掛け', '波型', 'タワー型', '変わった形'] }
     ],
     explain: [
-      ['形', '薄いボード（床に置く）／縦長で軽い／波型（猫がくつろげるカーブ）で非常に重く頑丈／ワイド（幅が広く、猫が寝そべれる）／スロープ（斜めに置く）／壁掛け（壁に付ける）'],
       ['価格', '税込。1個の値段'],
       ['爪やすり', '研ぐ面に爪やすりが入っていると、研ぐうちに爪の先が丸くなり、家具や人を傷つけにくくなる（なし／片面だけ／両面）'],
       ['持ち', 'ふつうに使って、買い替えが必要になるまでの目安'],
       ['研ぎカス', '研いだときに段ボールのくずが床に散らかるかどうか（ちょっと出る／ほとんど出ない）'],
       ['詰め替え', 'すり減った部分だけを交換して使い続けられるかどうか'],
-      ['買える場所', '店頭（ホームセンター・ドラッグストア）か、ネット通販か']
+      ['買える場所', '店頭（ホームセンター・ドラッグストア）か、ネット通販か'],
+      ['形', '床置き（床に置く）／壁掛け（壁に付ける）／波型（波のようなカーブのある形）／タワー型（縦に高く伸びた形）／変わった形（家の形など）']
     ],
-    extraImportance: ['爪切りがいらなくなること'],
+    extraImportance: ['爪切りの回数が減る'],
     extraBrands: ['bibi Nyan（ビビニャン）'],
     compare: [
       { name: '爪とぎA', lines: ['価格（税込）：1,280円', '爪やすり：入っていて爪の先が丸くなる', '持ち：約3か月', '研ぎカス：ちょっと出る', '形：縦長で軽い', '買える場所：よく行くホームセンター・ドラッグストア'] },
@@ -190,9 +195,9 @@ const PLAN = PLANS[PLAN_ID];
 /* ===== 選択肢（A・B共通） ===== */
 const OTHER = { label: 'その他', other: true };
 const PLACES_BOUGHT = ['ホームセンター', 'ドラッグストア', 'ペット専門店', '総合スーパー（イオンなど）', 'ディスカウントストア（ドン・キホーテなど）', '100円ショップ・300円ショップ', '家具・インテリアの店（ニトリなど）', '動物病院', 'Amazon', '楽天市場', 'Yahoo!ショッピング', 'メーカーの公式サイト', 'フリマアプリ（メルカリなど）'];
-const IMPORTANCE = ['価格の安さ', '長く使えること', '段ボールのくずが散らかりにくいこと', '猫がよく使ってくれること', '爪のケアができること（爪が丸くなるなど）', '素材（段ボール・麻・木・カーペットなど）', '形（床置き・壁掛け・スロープなど）', '大きさ・置き場所をとらないこと', '安定していて動きにくいこと', '見た目・部屋になじむこと', '猫が寝たり遊んだりもできること', '詰め替え・交換ができること', '捨てやすいこと', '素材の安全性・日本製であること', '口コミや評価', 'メーカー・ブランド', '近くの店ですぐ買えること'];
-const TROUBLES = ['家具・壁・柱で爪をとぐ', 'ソファやカーテン、カーペットがぼろぼろになる', '爪とぎを用意しても使ってくれない', '爪とぎがすぐぼろぼろになる', '段ボールのくずで部屋が汚れる', '爪切りを嫌がる・切るのが大変', '爪が伸びすぎる・巻き爪になる', '引っかかれて人がけがをする', '子どもや高齢の家族がけがをしないか心配', '服や布団に爪が引っかかる', '猫同士のけんかで傷ができる', '爪とぎを置く場所がない'];
-const STORES = ['【ホームセンター】カインズ', '【ホームセンター】コメリ', '【ホームセンター】DCM（旧ホーマック・カーマ・ダイキなど）', '【ホームセンター】コーナン', '【ホームセンター】ナフコ', '【ホームセンター】ケーヨーデイツー', '【ホームセンター】ビバホーム', '【ホームセンター】ジョイフル本田', '【ホームセンター】島忠・ホームズ', '【ホームセンター】その他のホームセンター', '【ドラッグストア】ウエルシア', '【ドラッグストア】ツルハドラッグ', '【ドラッグストア】マツモトキヨシ・ココカラファイン', '【ドラッグストア】スギ薬局', '【ドラッグストア】サンドラッグ', '【ドラッグストア】コスモス薬品（ドラッグストアコスモス）', '【ドラッグストア】クリエイトSD', '【ドラッグストア】カワチ薬品', '【ドラッグストア】クスリのアオキ', '【ドラッグストア】サツドラ', '【ドラッグストア】ゲンキー', '【ドラッグストア】薬王堂', '【ドラッグストア】その他のドラッグストア', '【そのほか】ペット専門店', '【そのほか】総合スーパー（イオンなど）', '【そのほか】ディスカウントストア（ドン・キホーテなど）', '【そのほか】100円ショップ・300円ショップ', '【そのほか】コストコ'];
+const IMPORTANCE = ['価格が安い', '長く使える', '段ボールのくずが散らかりにくい', '猫がよく使う', '爪の先が丸くなるなど、爪のケアができる', '素材が好みに合う（段ボール・麻・木など）', '形が好みに合う（床置き・壁掛け・スロープなど）', '置き場所をとらない', '安定していて動かない', '見た目が部屋になじむ', '猫が寝たり遊んだりもできる', '詰め替え・交換ができる', '捨てやすい', '素材が安全', '日本製', '口コミや評価がよい', '好きなメーカー・ブランドである', '近くの店ですぐ買える'];
+const TROUBLES = ['家具・壁・柱で爪をとぐ', 'ソファ・カーテン・カーペットが傷む', '用意した爪とぎを使わない', '爪とぎがすぐぼろぼろになる', '段ボールのくずで部屋が汚れる', '爪切りが大変', '爪が伸びすぎる・巻き爪になる', '引っかかれて家族がけがをする', '服や布団に爪が引っかかる', '猫同士のけんかで傷ができる', '爪とぎを置く場所がない'];
+const STORES = ['【ホームセンター】カインズ', '【ホームセンター】コメリ', '【ホームセンター】DCM（旧ホーマック・カーマ・ダイキなど）', '【ホームセンター】コーナン', '【ホームセンター】ナフコ', '【ホームセンター】ケーヨーデイツー', '【ホームセンター】ビバホーム', '【ホームセンター】ジョイフル本田', '【ホームセンター】島忠・ホームズ', '【ホームセンター】その他のホームセンター', '【ドラッグストア】ウエルシア', '【ドラッグストア】ツルハドラッグ', '【ドラッグストア】マツモトキヨシ・ココカラファイン', '【ドラッグストア】スギ薬局', '【ドラッグストア】サンドラッグ', '【ドラッグストア】コスモス薬品（ドラッグストアコスモス）', '【ドラッグストア】クリエイトSD', '【ドラッグストア】カワチ薬品', '【ドラッグストア】クスリのアオキ', '【ドラッグストア】サツドラ', '【ドラッグストア】ゲンキー', '【ドラッグストア】薬王堂', '【ドラッグストア】その他のドラッグストア', '【ペット専門店】Coo&RIKU', '【ペット専門店】PETEMO（ペテモ）', '【ペット専門店】ワンラブ', '【ペット専門店】ペットプラザ', '【ペット専門店】ペットプラス', '【ペット専門店】ペットワールドアミーゴ', '【ペット専門店】P\'s-first（ペッツファースト）', '【ペット専門店】ペッツワン', '【ペット専門店】犬の家＆猫の里', '【ペット専門店】ペットの専門店コジマ', '【ペット専門店】ひごペットフレンドリー', '【ペット専門店】その他のペット専門店', '【そのほか】総合スーパー（イオンなど）', '【そのほか】ディスカウントストア（ドン・キホーテなど）', '【そのほか】100円ショップ・300円ショップ', '【そのほか】コストコ', '【そのほか】その他のお店'];
 const BRANDS = ['猫壱', 'アイリスオーヤマ', 'ペティオ', 'キャティーマン（ドギーマン）', 'マルカン', 'ボンビアルコン', 'nyans（ニャンズ）', 'ホームセンターのプライベートブランド（カインズ・コメリ・DCMなど）', 'ドラッグストアのプライベートブランド', '100円ショップの爪とぎ（ダイソー・セリアなど）'];
 const BRAND_PLACES = ['ホームセンター', 'ドラッグストア', 'ペット専門店', 'その他の店', 'Amazon', '楽天市場', 'メーカーの公式サイト', 'その他のネット通販'];
 const PREFS = ['北海道', '青森県', '岩手県', '宮城県', '秋田県', '山形県', '福島県', '茨城県', '栃木県', '群馬県', '埼玉県', '千葉県', '東京都', '神奈川県', '新潟県', '富山県', '石川県', '福井県', '山梨県', '長野県', '岐阜県', '静岡県', '愛知県', '三重県', '滋賀県', '京都府', '大阪府', '兵庫県', '奈良県', '和歌山県', '鳥取県', '島根県', '岡山県', '広島県', '山口県', '徳島県', '香川県', '愛媛県', '高知県', '福岡県', '佐賀県', '長崎県', '熊本県', '大分県', '宮崎県', '鹿児島県', '沖縄県'];
@@ -303,27 +308,38 @@ function normOpts(q) {
   let opts = q.opts.slice();
   if (q.shuffle) opts = q.group ? shuffleGrouped(opts) : shuffle(opts);
   if (q.fixedLast) opts = opts.concat(q.fixedLast);
-  const res = opts.map(o => typeof o === 'string' ? { label: o } : o);
+  const res = opts.map(o => {
+    if (typeof o !== 'string') return o;
+    // 問8など：「その他の〜」を選んだときに任意の自由記入欄を出す（グループごとに別の欄）
+    if (q.otherMatch && q.otherMatch.test(o)) { const m = /^【(.+?)】/.exec(o); return { label: o, other: true, okey: q.key + '__other_' + (m ? m[1] : 'x') }; }
+    return { label: o };
+  });
   ORDER_CACHE[q.key] = res;
   return res;
 }
 const BRAND_PLACES_ORDER = shuffle(BRAND_PLACES.filter(x => x.indexOf('その他') !== 0)).concat(BRAND_PLACES.filter(x => x.indexOf('その他') === 0));
+
+/* 爪やすりの説明図：とがった爪 → 丸くなった爪 */
+const CLAW_SVG = '<svg viewBox="0 0 240 80" role="img" aria-label="とがった爪の先が丸くなる"><path class="s" d="M20 62C24 30 50 14 86 16C70 24 60 38 56 62Z"/><text x="48" y="78" font-size="11" text-anchor="middle" fill="#6b6880">とがった爪</text><path class="f" d="M104 40h28M124 32l8 8-8 8"/><path class="s" d="M150 62C154 34 176 20 204 22C211 23 212 29 206 32C192 40 186 50 186 62Z"/><text x="180" y="78" font-size="11" text-anchor="middle" fill="#6b6880">先が丸くなった爪</text></svg>';
 
 /* 形のイメージ図（側面・正面のかんたんな図） */
 const FLOOR = '<line class="f" x1="4" y1="38" x2="60" y2="38"/>';
 const SHAPE_ICONS = {
   '平置き': '<svg viewBox="0 0 64 44">' + FLOOR + '<rect class="s" x="8" y="29" width="48" height="9" rx="2"/><path class="t" d="M16 33l4-3M26 33l4-3M36 33l4-3M46 33l4-3"/></svg>',
   '薄いボード': '<svg viewBox="0 0 64 44">' + FLOOR + '<rect class="s" x="10" y="32" width="44" height="6" rx="1.5"/><path class="t" d="M18 35l3-2M28 35l3-2M38 35l3-2"/></svg>',
-  'ワイド': '<svg viewBox="0 0 64 44">' + FLOOR + '<rect class="s" x="3" y="29" width="58" height="9" rx="2"/><path class="f" d="M20 25q-7 0-6-6"/><ellipse class="cat" cx="31" cy="24" rx="12" ry="4.5"/><circle class="cat" cx="45" cy="22.5" r="4.5"/><path class="cat" d="M41.5 20l.5-5 3 3zM46 18l3-3 .8 5z"/></svg>',
+  'ワイド': '<svg viewBox="0 0 64 44">' + FLOOR + '<rect class="s" x="3" y="29" width="58" height="9" rx="2"/><path class="t" d="M12 33l4-3M24 33l4-3M36 33l4-3M48 33l4-3"/></svg>',
   '壁掛け': '<svg viewBox="0 0 64 44"><rect class="w" x="6" y="3" width="52" height="35"/>' + FLOOR + '<rect class="s" x="22" y="8" width="20" height="26" rx="2"/><circle class="dot" cx="27" cy="12" r="1.6"/><circle class="dot" cx="37" cy="12" r="1.6"/><path class="t" d="M27 20v9M32 20v9M37 20v9"/></svg>',
   'スロープ': '<svg viewBox="0 0 64 44">' + FLOOR + '<path class="s" d="M8 38L56 38L56 12Z"/><path class="t" d="M20 35l28-19M28 36l24-16"/></svg>',
   '縦長で軽い': '<svg viewBox="0 0 64 44">' + FLOOR + '<rect class="s" x="25" y="4" width="14" height="34" rx="2"/><path class="t" d="M29 12h6M29 20h6M29 28h6"/></svg>',
-  '波型で重く頑丈': '<svg viewBox="0 0 64 44">' + FLOOR + '<path class="s" d="M6 38V25C9 13 20 13 25 25C30 35 38 35 44 25C48 17 55 15 58 22V38Z"/><path class="t" d="M12 33V28M18 33V27M33 36V32M39 36V31M50 33V27"/><path class="cat" d="M27 30C31 25 39 25 41 29C39 31 31 32 27 30Z"/></svg>'
+  '床置き': '<svg viewBox="0 0 64 44">' + FLOOR + '<rect class="s" x="8" y="29" width="48" height="9" rx="2"/><path class="t" d="M16 33l4-3M26 33l4-3M36 33l4-3M46 33l4-3"/></svg>',
+  '波型': '<svg viewBox="0 0 64 44">' + FLOOR + '<path class="s" d="M6 38V25C9 13 20 13 25 25C30 35 38 35 44 25C48 17 55 15 58 22V38Z"/><path class="t" d="M12 33V28M18 33V27M33 36V32M39 36V31M50 33V27"/></svg>',
+  'タワー型': '<svg viewBox="0 0 64 44">' + FLOOR + '<rect class="s" x="20" y="31" width="24" height="7" rx="1.5"/><rect class="s" x="28" y="8" width="8" height="23"/><rect class="s" x="19" y="3" width="26" height="5" rx="1.5"/><path class="t" d="M28 13h8M28 18h8M28 23h8M28 28h8"/></svg>',
+  '変わった形': '<svg viewBox="0 0 64 44">' + FLOOR + '<path class="s" d="M14 38V20L32 6L50 20V38Z"/><path class="t" d="M26 38V30a6 6 0 0 1 12 0V38"/><path class="t" d="M19 24h6M39 24h6"/></svg>'
 };
 function cellContent(at, v) {
   const s = shortOf(at, v);
   if (at.key === 'shape' && SHAPE_ICONS[s]) return [h('div', { class: 'ico', html: SHAPE_ICONS[s] }), h('div', { class: 'ilabel' }, s)];
-  const BR = { 'ちょっと出る': 'ちょっと\n出る', 'ほとんど出ない': 'ほとんど\n出ない' };
+  const BR = { 'ちょっと出る': 'ちょっと\n出る', 'ほとんど出ない': 'ほとんど\n出ない', 'ネット通販': 'ネット\n通販' };
   return BR[s] || s;
 }
 function renderQuestion(q) {
@@ -342,7 +358,6 @@ function renderQuestion(q) {
     const multi = q.type === 'multi';
     const wrap = h('div', { class: 'opts' });
     const cur = state.ans[q.key] || (multi ? [] : null);
-    const otherTxt = state.ans[q.key + '__other'] || '';
     let lastGroup = null;
     normOpts(q).forEach(o => {
       if (q.group) {
@@ -356,8 +371,9 @@ function renderQuestion(q) {
       let tin = null;
       if (o.other) {
         tin = h('input', { class: 'other', type: 'text', maxlength: '60', placeholder: '具体的に（任意）' });
-        tin.value = otherTxt;
-        tin.addEventListener('input', () => { state.ans[q.key + '__other'] = tin.value; });
+        const okey = o.okey || (q.key + '__other');
+        tin.value = state.ans[okey] || '';
+        tin.addEventListener('input', () => { state.ans[okey] = tin.value; });
         lab.appendChild(tin);
       }
       const checked = multi ? cur.includes(o.label) : cur === o.label;
@@ -456,7 +472,7 @@ pages.push({ title: '', hideProgress: true, render(root) {
 
 /* 1. ふだんの買い方 */
 pages.push(qpage('ふだんの買い方（1）', [
-  { key: 'q01', no: '問1', text: '飼っている猫は何匹ですか。', type: 'single', opts: ['1匹', '2匹', '3匹以上'] },
+  { key: 'q01', no: '問1', text: '飼っている猫は何匹ですか。', type: 'single', opts: ['1匹', '2匹', '3匹', '4匹', '5匹以上'] },
   { key: 'q02', no: '問2', text: 'この1年間に、爪とぎをどこで買いましたか。', hint: 'あてはまるものをすべてお選びください。', type: 'multi', opts: PLACES_BOUGHT, shuffle: true, fixedLast: [OTHER] },
   { key: 'q03', no: '問3', text: '爪とぎはどのくらいの間隔で買い替えますか。', type: 'single', opts: ['1か月以内', '2〜3か月ごと', '半年ごと', '1年以上', '決まっていない'] },
   { key: 'q04', no: '問4', text: '爪とぎを1回買うときに、合計でいくらくらい使いますか。', type: 'single', opts: ['1,000円未満', '1,000〜2,999円', '3,000〜4,999円', '5,000〜7,999円', '8,000円以上'] }
@@ -465,9 +481,11 @@ pages.push(qpage('ふだんの買い方（2）', [
   { key: 'q05', no: '問5', text: '爪とぎを選ぶときに重視することを、3つまでお選びください。', type: 'multi', max: 3, opts: importance, shuffle: true, fixedLast: [OTHER] },
   { key: 'q06', no: '問6', text: '回答の確認のための質問です。この問は「3」を選んでください。', type: 'single', opts: ['1', '2', '3', '4', '5'] }
 ]));
+// 問6で「3」以外を選んだ人は、このページの「次へ」でアンケートを終了する（スクリーンアウト）
+pages[pages.length - 1].screen = () => state.ans.q06 !== '3';
 pages.push(qpage('ふだんの買い方（3）', [
   { key: 'q07', no: '問7', text: '猫の爪や爪とぎについて、困っていることはありますか。', hint: 'あてはまるものをすべてお選びください。', type: 'multi', opts: TROUBLES, shuffle: true, fixedLast: [OTHER, NONE_TROUBLE], exclusive: [NONE_TROUBLE] },
-  { key: 'q08', no: '問8', text: 'ふだんの買い物でよく使うお店を、すべてお選びください。', type: 'multi', opts: STORES, group: true, shuffle: true, fixedLast: [NONE_STORE], exclusive: [NONE_STORE] }
+  { key: 'q08', no: '問8', text: 'ふだんの買い物でよく使うお店を、すべてお選びください。', hint: '「その他」を選んだときは、よければ店名もお書きください。', type: 'multi', opts: STORES, group: true, otherMatch: /】その他/, shuffle: true, fixedLast: [NONE_STORE], exclusive: [NONE_STORE] }
 ]));
 
 /* 2. コンジョイント */
@@ -487,6 +505,12 @@ pages.push({ title: '爪とぎの選び方', render(root) {
     h('p', {}, 'お店やネットで実際に買う場面を想像して、いちばん買いたいものを1つお選びください。どれも買いたくなければ「どれも買わない」をお選びください。全部で' + NUM_TASKS + '回お聞きします。'),
     h('p', {}, '爪とぎは、次の' + PLAN.attrs.length + 'つの点で違いがあります。'),
     dl));
+  root.insertBefore(h('div', { class: 'card' },
+    h('h2', {}, '爪やすりについて'),
+    h('div', { class: 'claw', html: CLAW_SVG }),
+    h('p', {}, '爪とぎの研ぐ面に、紙やすりのようなざらざらした素材が入っているものがあります。猫がいつものように爪をとぐだけで、とがった爪の先が少しずつ削れて丸くなり、家具や人を傷つけにくくなります。'),
+    h('p', { class: 'lead' }, 'この先の質問では、爪やすりの入り方が「' + PLAN.attrs.find(a => a.key === 'file').short.join('」「') + '」のように違います。')),
+    root.lastChild);
 }, nextLabel: 'はじめる' });
 
 function taskPage(idx, isCheck) {
@@ -606,9 +630,28 @@ $('#back').addEventListener('click', () => { const p = prevIndex(state.page); if
 $('#next').addEventListener('click', () => {
   const p = pages[state.page];
   if (!pagesOk(root)) return;
+  if (p.screen && p.screen()) return screenOut();
   if (p.last) return submit();
   const n = nextIndex(state.page); if (n != null) go(n);
 });
+
+/* ===== 問6で終了（スクリーンアウト） ===== */
+// 回答は送らず、完了コードも出さない。同じ端末で開き直しても終了画面のままにする
+const SCREEN_KEY = 'tsume_survey_screened_' + PLAN_ID;
+function screenOut() {
+  try { localStorage.setItem(SCREEN_KEY, '1'); } catch (e) {}
+  showScreenedOut();
+}
+function showScreenedOut() {
+  root.innerHTML = '';
+  $('.nav').style.display = 'none';
+  $('#fill').style.width = '100%'; $('#lbl').textContent = '';
+  root.appendChild(h('div', { class: 'card done' },
+    h('h2', {}, 'ご協力ありがとうございました'),
+    h('p', {}, '恐れ入りますが、今回のアンケートはここで終了となります。'),
+    h('p', { class: 'lead' }, 'このページは閉じていただいてかまいません。')));
+  window.scrollTo(0, 0);
+}
 
 /* ===== 送信 ===== */
 function buildPayload() {
@@ -678,7 +721,9 @@ function submit() {
 if (!IN_APPS_SCRIPT && !USE_API) {
   $('#preview').appendChild(h('div', { class: 'preview' }, 'プレビュー表示です（案' + PLAN_ID + '）。回答は保存されません。'));
 }
-go(0);
+let screenedBefore = false;
+try { screenedBefore = localStorage.getItem(SCREEN_KEY) === '1'; } catch (e) {}
+if (screenedBefore) showScreenedOut(); else go(0);
 </script>
 </body>
 </html>
