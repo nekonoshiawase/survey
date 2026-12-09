@@ -130,11 +130,15 @@ const NUM_TASKS = 10, NUM_ALTS = 3, ALT_LETTERS = ['A', 'B', 'C'];
 const TODO_MARK = '〔要確認〕';
 
 // 実在の商品を入れる画面（調査票の問12・問16など）。仕様が決まったら null を
-// { shape:'…', price:'…', file:'…', life:'…', waste:'…', place:'…', refill:'…'(B案のみ) } に置き換える。
+// { shape:'…', price:'…', file:'…', life:'…', waste:'…', place:'…' } に置き換える。
 // 値は各案の attrs.levels と同じ書き方にする。爪とぎBの位置に入る。null の間は組み合わせからランダムに作られる。
 const REAL_PRODUCTS = {
   A: { 4: null, 8: null },
-  B: { 3: null, 6: null, 9: null }
+  B: {
+    3: { shape: '床置き（床に置く）', price: '2,980円', file: '入っていて爪の先が丸くなる', life: '約半年', waste: 'ちょっと出る', place: 'ネット通販' },   // ビビニャン（フラット版）
+    6: { shape: '波型（波のようなカーブのある形）', price: '6,980円', file: '入っていて爪の先が丸くなる', life: '約1年以上', waste: 'ほとんど出ない', place: 'ネット通販' },  // つめまる
+    9: null                                                                                                                              // 猫壱（仕様が決まったら入れる）
+  }
 };
 
 const PLANS = {
@@ -165,19 +169,17 @@ const PLANS = {
   B: {
     attrs: [
       { key: 'price', label: '価格', levels: ['780円', '1,280円', '2,980円', '3,980円', '5,980円', '6,980円'], short: ['780円', '1,280円', '2,980円', '3,980円', '5,980円', '6,980円'] },
-      { key: 'file', label: '爪やすり', levels: ['入っていない', '片面だけに入っていて爪の先が丸くなる', '両面に入っていて爪の先が丸くなる'], short: ['なし', '片面だけ', '両面'] },
+      { key: 'file', label: '爪やすり', levels: ['入っていない', '入っていて爪の先が丸くなる'], short: ['なし', 'あり'] },
       { key: 'life', label: '持ち', levels: ['約3か月', '約半年', '約1年以上'], short: ['約3か月', '約半年', '約1年以上'] },
-      { key: 'waste', label: '研ぎカス', levels: ['ちょっと出る', 'ほとんど出ない'], short: ['ちょっと出る', 'ほとんど出ない'] },
-      { key: 'refill', label: '詰め替え', levels: ['できる', 'できない'], short: ['できる', 'できない'] },
+      { key: 'waste', label: '研ぎカス', levels: ['たくさん出る', 'ちょっと出る', 'ほとんど出ない'], short: ['たくさん出る', 'ちょっと出る', 'ほとんど出ない'] },
       { key: 'place', label: '買える場所', levels: ['ホームセンター・ドラッグストアの店頭', 'ネット通販'], short: ['店頭', 'ネット通販'] },
       { key: 'shape', label: '形', levels: ['床置き（床に置く）', '壁掛け（壁に付ける）', '波型（波のようなカーブのある形）', 'タワー型（縦に高く伸びた形）', '変わった形（家の形など）'], short: ['床置き', '壁掛け', '波型', 'タワー型', '変わった形'] }
     ],
     explain: [
       ['価格', '税込。1個の値段'],
-      ['爪やすり', '研ぐ面に爪やすりが入っていると、研ぐうちに爪の先が丸くなり、家具や人を傷つけにくくなる（なし／片面だけ／両面）'],
+      ['爪やすり', '研ぐ面に爪やすりが入っていると、研ぐうちに爪の先が丸くなり、家具や人を傷つけにくくなる（なし／あり）'],
       ['持ち', 'ふつうに使って、買い替えが必要になるまでの目安'],
-      ['研ぎカス', '研いだときに段ボールのくずが床に散らかるかどうか（ちょっと出る／ほとんど出ない）'],
-      ['詰め替え', 'すり減った部分だけを交換して使い続けられるかどうか'],
+      ['研ぎカス', '研いだときに段ボールのくずが床に散らかる量（たくさん出る：研ぐたびに床が汚れる／ちょっと出る：ときどき軽く掃除すれば足りる／ほとんど出ない）'],
       ['買える場所', '店頭（ホームセンター・ドラッグストア）か、ネット通販か'],
       ['形', '床置き（床に置く）／壁掛け（壁に付ける）／波型（波のようなカーブのある形）／タワー型（縦に高く伸びた形）／変わった形（家の形など）']
     ],
@@ -257,7 +259,19 @@ function buildDesign(plan) {
   const design = [];
   for (let t = 0; t < NUM_TASKS; t++) design.push(profiles.slice(t * NUM_ALTS, (t + 1) * NUM_ALTS));
   const real = REAL_PRODUCTS[PLAN_ID] || {};
-  Object.keys(real).forEach(k => { if (real[k]) design[Number(k) - 1][1] = Object.assign({}, real[k], { real: true }); });
+  Object.keys(real).forEach(k => {
+    if (!real[k]) return;
+    const task = design[Number(k) - 1];
+    task[1] = Object.assign({}, real[k], { real: true });
+    // 実商品と全く同じ組み合わせの案が同じ画面に出ないようにする
+    [0, 2].forEach(i => {
+      while (attrs.every(at => task[i][at.key] === task[1][at.key])) {
+        const at = attrs[Math.floor(rng() * attrs.length)];
+        const others = at.levels.filter(l => l !== task[i][at.key]);
+        task[i][at.key] = others[Math.floor(rng() * others.length)];
+      }
+    });
+  });
   return design;
 }
 function shortOf(at, v) { const i = at.levels.indexOf(v); return (at.short && i >= 0) ? at.short[i] : v; }
@@ -339,7 +353,7 @@ const SHAPE_ICONS = {
 function cellContent(at, v) {
   const s = shortOf(at, v);
   if (at.key === 'shape' && SHAPE_ICONS[s]) return [h('div', { class: 'ico', html: SHAPE_ICONS[s] }), h('div', { class: 'ilabel' }, s)];
-  const BR = { 'ちょっと出る': 'ちょっと\n出る', 'ほとんど出ない': 'ほとんど\n出ない', 'ネット通販': 'ネット\n通販' };
+  const BR = { 'たくさん出る': 'たくさん\n出る', 'ちょっと出る': 'ちょっと\n出る', 'ほとんど出ない': 'ほとんど\n出ない', 'ネット通販': 'ネット\n通販' };
   return BR[s] || s;
 }
 function renderQuestion(q) {
