@@ -71,7 +71,6 @@ dl.spec dd{margin:2px 0 0;color:#38354a}
 .ico .cat{fill:#b9b4d4;stroke:none}
 .ico .dot{fill:#6b6880;stroke:none}
 .ilabel{font-size:12px;line-height:1.35;color:var(--sub)}
-.checkmark{background:var(--err);color:#fff;font-weight:700;text-align:center;border-radius:10px;padding:10px;margin:0 0 10px}
 .claw{max-width:300px;margin:4px auto 8px}
 .claw svg{display:block;width:100%;height:auto}
 .claw .s{fill:#fff;stroke:#6b6880;stroke-width:2;stroke-linejoin:round}
@@ -228,52 +227,61 @@ function newToken() {
   (window.crypto || window.msCrypto).getRandomValues(a);
   return Array.from(a, b => ('0' + b.toString(16)).slice(-2)).join('');
 }
-// 各水準がほぼ同じ回数出るように並べ、1画面の中で同じ水準が重なるのを減らすよう入れ替える
+// 各水準がほぼ同じ回数出るように並べ、1画面の中で同じ水準が重なるのを減らすよう入れ替える。
+// 1画面の中に、ある案が別の案の上位互換(安い・やすり・持ち・研ぎカスがすべて同じか上)になる組み合わせは出さない。
 function buildDesign(plan) {
   const attrs = plan.attrs, n = NUM_TASKS * NUM_ALTS;
-  const profiles = []; for (let i = 0; i < n; i++) profiles.push({});
-  attrs.forEach(at => {
-    let seq = []; while (seq.length < n) seq = seq.concat(at.levels);
-    shuffle(seq.slice(0, n)).forEach((lv, i) => { profiles[i][at.key] = lv; });
-  });
-  const taskOf = i => Math.floor(i / NUM_ALTS);
-  const cost = () => {
-    let c = 0;
-    for (let t = 0; t < NUM_TASKS; t++) {
+  const allowed = plan.priceByShape;                       // 形ごとに出してよい価格(ない場合は全部)
+  const real = REAL_PRODUCTS[PLAN_ID] || {};
+  const rank = (p, k) => attrs.find(a => a.key === k).levels.indexOf(p[k]);
+  const score = p => [-rank(p, 'price'), rank(p, 'file'), rank(p, 'life'), rank(p, 'waste')];
+  const dominates = (x, y) => { const a = score(x), b = score(y); return a.every((v, i) => v >= b[i]) && a.some((v, i) => v > b[i]); };
+  const badPrice = p => allowed && allowed[p.shape].indexOf(p.price) < 0;
+  const build = () => {
+    const profiles = []; for (let i = 0; i < n; i++) profiles.push({});
+    const fixed = new Set();
+    Object.keys(real).forEach(k => {
+      if (!real[k]) return;
+      const i = (Number(k) - 1) * NUM_ALTS + 1;              // 実商品は先に置いて、動かさない
+      profiles[i] = Object.assign({}, real[k], { real: true }); fixed.add(i);
+    });
+    const free = []; for (let i = 0; i < n; i++) if (!fixed.has(i)) free.push(i);
+    const spread = (cells, key, levels) => {
+      let seq = []; while (seq.length < cells.length) seq = seq.concat(shuffle(levels));
+      shuffle(seq.slice(0, cells.length)).forEach((lv, j) => { profiles[cells[j]][key] = lv; });
+    };
+    attrs.forEach(at => { if (!(allowed && at.key === 'price')) spread(free, at.key, at.levels); });
+    if (allowed) Object.keys(allowed).forEach(sh => spread(free.filter(i => profiles[i].shape === sh), 'price', allowed[sh]));
+    const taskCost = t => {
       const ps = profiles.slice(t * NUM_ALTS, (t + 1) * NUM_ALTS);
+      let c = 0;
+      ps.forEach(p => { if (!p.real && badPrice(p)) c += 1000; });
       for (let x = 0; x < ps.length; x++) for (let y = x + 1; y < ps.length; y++) {
         let same = 0; attrs.forEach(at => { if (ps[x][at.key] === ps[y][at.key]) same++; });
         c += same + (same === attrs.length ? 100 : 0);
+        if (dominates(ps[x], ps[y]) || dominates(ps[y], ps[x])) c += 1000;
       }
+      return c;
+    };
+    const taskOf = i => Math.floor(i / NUM_ALTS);
+    for (let it = 0; it < 20000; it++) {
+      const key = attrs[Math.floor(rng() * attrs.length)].key;
+      const i = free[Math.floor(rng() * free.length)], j = free[Math.floor(rng() * free.length)];
+      const ti = taskOf(i), tj = taskOf(j);
+      if (ti === tj) continue;
+      const before = taskCost(ti) + taskCost(tj);
+      const tmp = profiles[i][key]; profiles[i][key] = profiles[j][key]; profiles[j][key] = tmp;
+      if (taskCost(ti) + taskCost(tj) > before) { profiles[j][key] = profiles[i][key]; profiles[i][key] = tmp; }
     }
-    return c;
+    let bad = 0;
+    for (let t = 0; t < NUM_TASKS; t++) if (taskCost(t) >= 100) bad++;
+    const design = [];
+    for (let t = 0; t < NUM_TASKS; t++) design.push(profiles.slice(t * NUM_ALTS, (t + 1) * NUM_ALTS));
+    return { design, bad };
   };
-  let best = cost();
-  for (let it = 0; it < 20000; it++) {
-    const key = attrs[Math.floor(rng() * attrs.length)].key;
-    const i = Math.floor(rng() * n), j = Math.floor(rng() * n);
-    if (taskOf(i) === taskOf(j)) continue;
-    const tmp = profiles[i][key]; profiles[i][key] = profiles[j][key]; profiles[j][key] = tmp;
-    const c = cost();
-    if (c <= best) best = c; else { profiles[j][key] = profiles[i][key]; profiles[i][key] = tmp; }
-  }
-  const design = [];
-  for (let t = 0; t < NUM_TASKS; t++) design.push(profiles.slice(t * NUM_ALTS, (t + 1) * NUM_ALTS));
-  const real = REAL_PRODUCTS[PLAN_ID] || {};
-  Object.keys(real).forEach(k => {
-    if (!real[k]) return;
-    const task = design[Number(k) - 1];
-    task[1] = Object.assign({}, real[k], { real: true });
-    // 実商品と全く同じ組み合わせの案が同じ画面に出ないようにする
-    [0, 2].forEach(i => {
-      while (attrs.every(at => task[i][at.key] === task[1][at.key])) {
-        const at = attrs[Math.floor(rng() * attrs.length)];
-        const others = at.levels.filter(l => l !== task[i][at.key]);
-        task[i][at.key] = others[Math.floor(rng() * others.length)];
-      }
-    });
-  });
-  return design;
+  let best = build();
+  for (let k = 0; k < 10 && best.bad; k++) { const next = build(); if (next.bad < best.bad) best = next; }
+  return best.design;
 }
 function shortOf(at, v) { const i = at.levels.indexOf(v); return (at.short && i >= 0) ? at.short[i] : v; }
 
@@ -528,8 +536,7 @@ function taskPage(idx, isCheck) {
     const task = state.design[idx];
     const card = h('div', { class: 'card' });
     const box = h('div', { class: 'q', id: 'q-' + id });
-    const text = isCheck ? 'この問だけは、好みに関係なく、いちばん左の「爪とぎA」を選んでください。' : '次の3つの爪とぎが売られていたら、どれを買いますか。1つお選びください。';
-    if (isCheck) box.appendChild(h('div', { class: 'checkmark' }, '回答の確認のための質問です'));
+    const text = isCheck ? '回答の確認のための問です。この問はいちばん左の「爪とぎA」を選んでください。' : '次の3つの爪とぎが売られていたら、どれを買いますか。1つお選びください。';
     box.appendChild(h('div', { class: 't' }, (isCheck ? '（確認）' : '（' + (idx + 1) + '/' + NUM_TASKS + '）') + text));
     const choose = v => {
       state.tasks[id] = v;
