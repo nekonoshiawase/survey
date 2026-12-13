@@ -71,6 +71,7 @@ dl.spec dd{margin:2px 0 0;color:#38354a}
 .ico .cat{fill:#b9b4d4;stroke:none}
 .ico .dot{fill:#6b6880;stroke:none}
 .ilabel{font-size:12px;line-height:1.35;color:var(--sub)}
+.checkmark{background:var(--err);color:#fff;font-weight:700;text-align:center;border-radius:10px;padding:10px;margin:0 0 10px}
 .claw{max-width:300px;margin:4px auto 8px}
 .claw svg{display:block;width:100%;height:auto}
 .claw .s{fill:#fff;stroke:#6b6880;stroke-width:2;stroke-linejoin:round}
@@ -153,7 +154,7 @@ const PLANS = {
     ],
     explain: [
       ['価格', '税込。1個の値段'],
-      ['爪やすり', '研ぐ面に爪やすりが入っていると、研ぐうちに爪の先が丸くなり、家具や人を傷つけにくくなる（なし／一部に入っている／全面に入っている）'],
+      ['爪やすり', '研ぐ面に、紙やすりのようなざらざらした素材が入っているかどうか（なし／一部に入っている／全面に入っている）。入っているものは、猫が爪をとぐうちに爪の先が削れて丸くなります（効き方には個体差があります）'],
       ['持ち', 'ふつうに使って、買い替えが必要になるまでの目安'],
       ['研ぎカス', '研いだときに段ボールのくずが床に散らかるかどうか（ちょっと出る／ほとんど出ない）'],
       ['買える場所', '店頭（ホームセンター・ドラッグストア）か、ネット通販か'],
@@ -177,7 +178,7 @@ const PLANS = {
     ],
     explain: [
       ['価格', '税込。1個の値段'],
-      ['爪やすり', '研ぐ面に爪やすりが入っていると、研ぐうちに爪の先が丸くなり、家具や人を傷つけにくくなる（なし／あり）'],
+      ['爪やすり', '研ぐ面に、紙やすりのようなざらざらした素材が入っているかどうか（なし／あり）。ありの場合は、猫が爪をとぐうちに爪の先が削れて丸くなります（効き方には個体差があります）'],
       ['持ち', 'ふつうに使って、買い替えが必要になるまでの目安'],
       ['研ぎカス', '研いだときに段ボールのくずが床に散らかる量（たくさん出る：研ぐたびに床が汚れる／ちょっと出る：ときどき軽く掃除すれば足りる／ほとんど出ない）'],
       ['買える場所', '店頭（ホームセンター・ドラッグストア）か、ネット通販か'],
@@ -519,12 +520,6 @@ pages.push({ title: '爪とぎの選び方', render(root) {
     h('p', {}, 'お店やネットで実際に買う場面を想像して、いちばん買いたいものを1つお選びください。どれも買いたくなければ「どれも買わない」をお選びください。全部で' + NUM_TASKS + '回お聞きします。'),
     h('p', {}, '爪とぎは、次の' + PLAN.attrs.length + 'つの点で違いがあります。'),
     dl));
-  root.insertBefore(h('div', { class: 'card' },
-    h('h2', {}, '爪やすりについて'),
-    h('div', { class: 'claw', html: CLAW_SVG }),
-    h('p', {}, '爪とぎの研ぐ面に、紙やすりのようなざらざらした素材が入っているものがあります。猫がいつものように爪をとぐだけで、とがった爪の先が少しずつ削れて丸くなり、家具や人を傷つけにくくなります。'),
-    h('p', { class: 'lead' }, 'この先の質問では、爪やすりの入り方が「' + PLAN.attrs.find(a => a.key === 'file').short.join('」「') + '」のように違います。')),
-    root.lastChild);
 }, nextLabel: 'はじめる' });
 
 function taskPage(idx, isCheck) {
@@ -533,7 +528,8 @@ function taskPage(idx, isCheck) {
     const task = state.design[idx];
     const card = h('div', { class: 'card' });
     const box = h('div', { class: 'q', id: 'q-' + id });
-    const text = isCheck ? '回答の確認のための問です。この問はいちばん左の「爪とぎA」を選んでください。' : '次の3つの爪とぎが売られていたら、どれを買いますか。1つお選びください。';
+    const text = isCheck ? 'この問だけは、好みに関係なく、いちばん左の「爪とぎA」を選んでください。' : '次の3つの爪とぎが売られていたら、どれを買いますか。1つお選びください。';
+    if (isCheck) box.appendChild(h('div', { class: 'checkmark' }, '回答の確認のための質問です'));
     box.appendChild(h('div', { class: 't' }, (isCheck ? '（確認）' : '（' + (idx + 1) + '/' + NUM_TASKS + '）') + text));
     const choose = v => {
       state.tasks[id] = v;
@@ -580,20 +576,27 @@ pages.push(Object.assign(qpage('爪とぎのブランド（2）', [{
 }]), { show: () => (state.ans.q10 || []).some(x => brandList.includes(x)) }));
 
 /* 4. 比較 */
-pages.push({ title: PLAN.compare.length + 'つの爪とぎの比較', render(root) {
+// 共食いを直接みるため、受付番号(ランダム)の末尾が偶数なら廉価版あり、奇数なら廉価版なし
+const WITH_RETAIL = PLAN_ID !== 'B' || parseInt(state.token.slice(-1), 16) % 2 === 0;
+const SHOWN = WITH_RETAIL ? PLAN.compare : PLAN.compare.slice(1);
+const SHOWN_TAG = PLAN_ID !== 'B' ? '' : (WITH_RETAIL ? '〔廉価版あり〕' : '〔廉価版なし〕');
+pages.push({ title: SHOWN.length + 'つの爪とぎの比較', render(root) {
   const card = h('div', { class: 'card' });
   const box = h('div', { class: 'q', id: 'q-q13' });
-  box.appendChild(h('div', { class: 't' }, h('span', { class: 'no' }, '問13'), '次の' + PLAN.compare.length + 'つの爪とぎがあったら、どれを買いますか。', h('span', { class: 'req' }, '必須')));
+  box.appendChild(h('div', { class: 't' }, h('span', { class: 'no' }, '問13'), '次の' + SHOWN.length + 'つの爪とぎがあったら、どれを買いますか。', h('span', { class: 'req' }, '必須')));
   const cards = h('div', { class: 'cards' });
-  const choices = PLAN.compare.map(c => c.name + 'を買う').concat(['どれも買わない']);
-  PLAN.compare.forEach((c, i) => {
-    cards.appendChild(h('div', { class: 'pc', 'data-v': choices[i] }, h('h3', {}, c.name), h('ul', {}, c.lines.map(l => h('li', {}, l)))));
+  // 画面の記号はいつもA始まり。保存する値は元の記号(A=廉価版、B=つめまる、C=ビビニャン)のまま
+  const shownName = i => '爪とぎ' + ALT_LETTERS[i];
+  const choices = SHOWN.map(c => c.name + 'を買う' + SHOWN_TAG).concat(['どれも買わない' + SHOWN_TAG]);
+  const labels = SHOWN.map((c, i) => shownName(i) + 'を買う').concat(['どれも買わない']);
+  SHOWN.forEach((c, i) => {
+    cards.appendChild(h('div', { class: 'pc', 'data-v': choices[i] }, h('h3', {}, shownName(i)), h('ul', {}, c.lines.map(l => h('li', {}, l)))));
   });
   box.appendChild(cards);
   const wrap = h('div', { class: 'opts' });
-  choices.forEach(c => {
+  choices.forEach((c, i) => {
     const inp = h('input', { type: 'radio', name: 'q13', value: c });
-    const row = h('label', { class: 'opt' }, inp, h('div', { class: 'lab' }, c));
+    const row = h('label', { class: 'opt' }, inp, h('div', { class: 'lab' }, labels[i]));
     inp.checked = state.ans.q13 === c; row.classList.toggle('on', inp.checked);
     inp.addEventListener('change', () => {
       state.ans.q13 = c; box.classList.remove('bad');
@@ -684,6 +687,17 @@ function buildPayload() {
   const ans = {};
   Object.keys(state.ans).forEach(k => { ans[k] = state.ans[k]; });
   if (ans.q12) { const g = {}; Object.keys(ans.q12).forEach(r => { if ((ans.q10 || []).includes(r)) g[r] = ans.q12[r]; }); ans.q12 = g; }
+  // 「その他」の記入内容は、元の回答欄に「その他（内容）」として入れる。保存側は q01〜q18 の項目名だけを受け付けるため
+  Object.keys(ans).forEach(k => {
+    const m = /^(q\d{2})__other(?:_(.+))?$/.exec(k);
+    if (!m) return;
+    const qk = m[1], group = m[2], text = String(ans[k] || '').trim();
+    delete ans[k];
+    if (!text) return;
+    const add = v => (group ? v.indexOf('【' + group + '】その他') === 0 : v === OTHER.label) ? v + '（' + text + '）' : v;
+    if (Array.isArray(ans[qk])) ans[qk] = ans[qk].map(add);
+    else if (typeof ans[qk] === 'string') ans[qk] = add(ans[qk]);
+  });
   return {
     plan: PLAN_ID, token: state.token, startedAt: state.startedAt, finishedAt: new Date().toISOString(),
     durationSec: Math.round((Date.now() - new Date(state.startedAt).getTime()) / 1000),
